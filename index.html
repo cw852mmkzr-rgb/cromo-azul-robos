@@ -2853,10 +2853,29 @@ function registrarLimpeza(k){
   const obs=prompt("Observações (opcional, pode deixar vazio)",""); if(obs===null) return;
   if(!c.historico_limpeza) c.historico_limpeza=[];
   const agora=new Date().toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  c.historico_limpeza.push({data:agora,responsavel:resp.trim()||'—',obs:obs.trim()});
+  const reg={data:agora,responsavel:resp.trim()||'—',obs:obs.trim()};
+  c.historico_limpeza.push(reg);
   c.ultima_limpeza=agora;
   _mainSig=""; renderMain();
-  saveToAPI().then(ok=>ok&&showToast("Limpeza registrada ✓",false,true));
+  saveToAPI().then(ok=>{ if(!ok) return; showToast("Limpeza registrada ✓",false,true); _avisarLimpezaWhats(k,reg); });
+}
+// Aviso de limpeza no WhatsApp (30/11/2026): SÓ estes dois números, via bot MR.ROBOT da Tremps.
+// Falha em silêncio: nunca trava o site.
+const LIMPEZA_AVISO_FONES=["5511963262732","5511996260219"];
+function _avisarLimpezaWhats(k,reg){
+  try{
+    const c=robos()[k]||{}, nome=c.nome?String(c.nome):"";
+    const msg="\u{1F9F9} *Limpeza registrada — Cromo Azul*\n\n"
+      +"Robô: *"+k+"*"+(nome&&nome.indexOf(k)<0?" ("+nome+")":"")+"\n"
+      +"Feita por: "+(reg.responsavel||"—")+"\n"
+      +"Quando: "+String(reg.data||"").replace(",","")+"\n"
+      +(reg.obs?"Obs: "+reg.obs+"\n":"")
+      +"\n_Aviso automático do site._";
+    LIMPEZA_AVISO_FONES.forEach(fone=>{
+      fetch(MANU_AVISO_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({tipo:"alerta",phone:fone,mensagem:msg})}).catch(()=>{});
+    });
+  }catch(e){}
 }
 function removerHistLimpeza(k,idx){
   if(!isHost) return;
@@ -6590,7 +6609,7 @@ const GUIA = [
         ['Status','Produzindo, Setup, Aguardando, Manutenção ou Parado. O HOST troca no seletor do topo.'],
         ['Peça em produção','A peça lançada na Meta Diária. Os campos vazios do robô usam os dados da ficha dessa peça.'],
         ['Eletrodo','Mostra o desgaste (peças feitas desde a última troca), os limites de aviso e crítico, e o botão <b>+ Registrar troca agora</b>.'],
-        ['Limpeza','Registra a última limpeza e quem fez.'],
+        ['Limpeza','Registra a última limpeza e quem fez. Ao registrar, avisa no WhatsApp; o MR.ROBOT também responde quando foi a última limpeza.'],
         ['Ritmo por peça / hora','Tempo que cada peça pode levar para bater a meta. O "% do tempo" compara com o tempo/peça cadastrado: acima de 100% a meta está apertada.'],
         ['Histórico de produção','Dia a dia do robô, com seletor de mês.']]}
     ]},

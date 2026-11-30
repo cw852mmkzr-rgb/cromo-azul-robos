@@ -2025,6 +2025,13 @@ const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Ag
 const HORAS_DIA   = ["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00"];
 // 19:00 é a janta (09/11/2026): fica fora da tabela e de todos os cálculos. O turno da noite tem 4 horas de trabalho.
 const HORAS_NOITE = ["18:00","20:00","21:00","22:00"];
+// Sábado (30/11/2026): o turno começa às 06:00, então ganha a coluna 07:00 (peças das 06:00 às 07:00).
+// Nos outros dias ela não aparece. As somas de todas as abas incluem a 07:00 (só tem valor no sábado).
+const HORA_SABADO = "07:00";
+const HORAS_DIA_TODAS = [HORA_SABADO, ...HORAS_DIA];
+const HORAS_TODAS = [...HORAS_DIA_TODAS, ...HORAS_NOITE];
+function ehSabadoChave(ch){ const p=String(ch||'').split('_').map(Number); return p.length===3 && !p.some(isNaN) && new Date(p[0],p[1],p[2]).getDay()===6; }
+function horasDiaPara(ch){ return ehSabadoChave(ch) ? HORAS_DIA_TODAS : HORAS_DIA; }
 function campoH(h){ return 'h'+h.replace(':',''); }
 const HORAS_CAFE = ["09:00"]; // horários com meta reduzida (parada de café)
 const CAFE_PARADA_MIN = 25;   // minutos de parada na hora do café (produz só 60-25=35 min)
@@ -2064,13 +2071,14 @@ function metaRoboEm(robo, chaveDia){
 }
 // Meta/hora "de agora" (dia de hoje) — para telas que não olham um dia específico.
 function metaRoboHoje(robo){ const h=new Date(); return metaRoboEm(robo, chaveData(h.getFullYear(),h.getMonth(),h.getDate())); }
-function metaHoraCampo(meta,campo,rd){ const h=[...HORAS_DIA,...HORAS_NOITE].find(x=>campoH(x)===campo); return metaHora(meta,h||'',rd); }
+function metaHoraCampo(meta,campo,rd){ const h=HORAS_TODAS.find(x=>campoH(x)===campo); return metaHora(meta,h||'',rd); }
 // peças descontadas da meta do dia de um robô por causa da(s) parada(s) do café
 // meta do DIA de um robô (10/11/2026): as horas do turno dia (café reduzido) + as horas da noite que trabalharam
 // (22:00 sozinha = a noite junta = 4 metas). O # não tira meta aqui: o dia continua esperado.
 function metaDiaRobo(meta, rd){ meta=parseInt(meta)||0; if(meta<=0) return 0;
   const L={}; Object.keys(rd||{}).forEach(c=>{ const v=rd[c]; L[c]=(typeof v==='string')?v.replace('#',''):v; });
   return HORAS_DIA.reduce((s,h)=>s+metaHora(meta,h,L),0)
+       + (parseCelVal(L[campoH(HORA_SABADO)]||'').num>0 ? metaHora(meta,HORA_SABADO,L) : 0)
        + HORAS_NOITE.reduce((s,h)=>s+(parseCelVal(L[campoH(h)]||'').num>0?metaHora(meta,h,L):0),0); }
 function cafeDescontoRobo(meta){ meta=parseInt(meta)||0; if(meta<=0) return 0; return HORAS_CAFE.reduce((s,h)=>s+(meta-metaHora(meta,h)),0); }
 const DASH_CAFE = "#ffcf5c";
@@ -2742,7 +2750,7 @@ function renderHistoricoRobo(k){
   Object.entries(md).forEach(([chave,dia])=>{
     const p=chave.split('_').map(Number); if(p.length!==3) return;
     const rd=dia[k]||{};
-    const tDia=HORAS_DIA.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
+    const tDia=HORAS_DIA_TODAS.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
     const tNoi=HORAS_NOITE.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
     const total=tDia+tNoi;
     if(total===0) return;
@@ -2870,7 +2878,7 @@ function calcDesgaste(k){
   Object.entries(md).forEach(([chave,dia])=>{
     const p=chave.split('_').map(Number); if(p.length!==3) return;
     const rd=dia[k]||{};
-    [...HORAS_DIA,...HORAS_NOITE].forEach(h=>{
+    HORAS_TODAS.forEach(h=>{
       const val=parseCelVal(rd[campoH(h)]||'').num; if(val<=0) return;
       const hNum=parseInt(h.split(':')[0]);
       const dh=new Date(p[0],p[1],p[2],hNum,0);
@@ -3020,7 +3028,7 @@ function registrarTroca(k){ if(!isHost) return; const c=robos()[k];
 
 /* ---------- Cálculos de produção ---------- */
 function totalRoboDia(a,m,d,robo){ const md=prod().metas_dias[chaveData(a,m,d)]; if(!md||!md[robo]) return 0;
-  const rd=md[robo]; return [...HORAS_DIA,...HORAS_NOITE].reduce((s,h)=>s+parseCelVal(rd[campoH(h)]).num,0); }
+  const rd=md[robo]; return HORAS_TODAS.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]).num,0); }
 function totalDia(a,m,d){ return ROBOS.reduce((s,r)=>s+totalRoboDia(a,m,d,String(r)),0); }
 function diasNoMes(a,m){ return new Date(a,m+1,0).getDate(); }
 
@@ -3030,7 +3038,7 @@ function viewPainel(){
   const agora=new Date(), A=agora.getFullYear(), M=agora.getMonth(), D=agora.getDate();
   const DSEM=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
   const dd2=n=>String(n).padStart(2,'0'), fmt=n=>Math.round(n).toLocaleString("pt-BR");
-  const HORAS=[...HORAS_DIA,...HORAS_NOITE];
+  const HORAS=HORAS_TODAS;
   const ndias=diasNoMes(A,M); let totalMes=0, dcp=0;
   // média diária SEM o dia de hoje (o dia ainda está em andamento e puxaria a média para baixo)
   // e sem sábado/domingo (hora extra de fim de semana não é dia normal). O total do mês conta tudo.
@@ -3198,7 +3206,7 @@ function viewMeta(){
   const chave=chaveData(selAno,selMes,selDia);
   const md=prod().metas_dias[chave]||{};
   const totalGeral=totalDia(selAno,selMes,selDia);
-  const totDiaTurno=ROBOS.reduce((s,r)=>s+HORAS_DIA.reduce((a,h)=>a+parseCelVal((md[r]||{})[campoH(h)]).num,0),0);
+  const totDiaTurno=ROBOS.reduce((s,r)=>s+HORAS_DIA_TODAS.reduce((a,h)=>a+parseCelVal((md[r]||{})[campoH(h)]).num,0),0);
   const totNoite=ROBOS.reduce((s,r)=>s+HORAS_NOITE.reduce((a,h)=>a+parseCelVal((md[r]||{})[campoH(h)]).num,0),0);
   const diasOpts=(()=>{let o="";for(let d=1;d<=ndias;d++)o+=`<option value="${d}" ${d===selDia?'selected':''}>${d}</option>`;return o;})();
 
@@ -3226,7 +3234,7 @@ function viewMeta(){
   else if(divisaoAtiva()) head+=`<div class="legend"><span style="color:var(--ny)">➗ divisão ON — digite o total de pontos; dividimos pela coluna PTS</span></div>`;
 
   return head
-    + `<div class="card glass"><div class="turno-h"><span style="font-size:15px">☀</span><span class="tg" style="color:var(--ok)">Turno Dia — 08:00 às 17:00</span></div>${metaTable(chave,md,HORAS_DIA)}</div>`
+    + `<div class="card glass"><div class="turno-h"><span style="font-size:15px">☀</span><span class="tg" style="color:var(--ok)">Turno Dia — ${horasDiaPara(chave)[0]} às 17:00</span></div>${metaTable(chave,md,horasDiaPara(chave))}</div>`
     + `<div class="card glass"><div class="turno-h"><span style="font-size:15px">🌙</span><span class="tg" style="color:var(--purple)">Turno Noite — 18:00 às 22:00</span></div>${metaTable(chave,md,HORAS_NOITE)}</div>`
     + `<datalist id="pecaCods">${Object.keys(pecasObj()).map(c=>`<option value="${esc(c)}">${esc(nomePeca(c))}</option>`).join("")}</datalist>`
     + `<datalist id="funcDatalist">${funcionarios().map(n=>`<option value="${esc(n)}"></option>`).join("")}</datalist>`;
@@ -3370,7 +3378,7 @@ function abrirJust(chave,robo,campo,aoLancar){
   const rd=((prod().metas_dias||{})[chave]||{})[String(robo)]||{};
   const raw=String(rd[campo]||''); if(!parseCelVal(raw).adj) return;
   _justCtx={chave,robo:String(robo),campo};
-  const hora=[...HORAS_DIA,...HORAS_NOITE].find(h=>campoH(h)===campo)||campo;
+  const hora=HORAS_TODAS.find(h=>campoH(h)===campo)||campo;
   const p=chave.split('_').map(Number), dt=String(p[2]).padStart(2,'0')+'/'+String(p[1]+1).padStart(2,'0');
   const j=_justObj(rd,campo), func=rd['func_'+campo]||'';
   document.getElementById('justInfo').innerHTML=`Robô <b>${esc(String(robo))}</b> · <b>${esc(hora)}</b> · ${dt} — <b>${parseCelVal(raw).num}</b> peças${func?' · '+esc(func):''}`;
@@ -3485,7 +3493,7 @@ function aggPorRobo(datas){ const res={}; ROBOS.forEach(r=>res[r]=0);
 function aggPorPeca(datas){ const res={};
   datas.forEach(([a,m,d])=>{ const md=prod().metas_dias[chaveData(a,m,d)]; if(!md) return;
     ROBOS.forEach(r=>{ const rd=md[String(r)]||{}; const cod=(rd.cod||"").trim(); if(!cod) return;
-      const t=[...HORAS_DIA,...HORAS_NOITE].reduce((s,h)=>s+parseCelVal(rd[campoH(h)]).num,0); if(t<=0) return;
+      const t=HORAS_TODAS.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]).num,0); if(t<=0) return;
       if(!res[cod]) res[cod]={total:0,robos:{}}; res[cod].total+=t; res[cod].robos[r]=(res[cod].robos[r]||0)+t; }); });
   return res; }
 function nomeRoboCurto(r){ const c=robos()[String(r)]; return c?(c.nome||("Robô "+r)).replace(/Robô FANUC /,'Robô '):("Robô "+r); }
@@ -3510,7 +3518,7 @@ function viewRelMensal(){
       const rd=dia[String(robo)]||{};
       const meta=metaRoboEm(robo, chave);
       const cod=rd.cod||'—';
-      const tDia=HORAS_DIA.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
+      const tDia=HORAS_DIA_TODAS.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
       const tNoite=HORAS_NOITE.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
       const total=tDia+tNoite;
       info.robos[robo]={total,meta,cod,totalDia:tDia,totalNoite:tNoite,dia:rd};
@@ -3536,7 +3544,7 @@ function viewRelMensal(){
       if(metaDoDia<=0) return;
       // meta das horas trabalhadas (10/11/2026): café reduzido, 22:00 com a noite junta = 4 metas, # fora da conta
       let mDia=0, pDia=0;
-      [...HORAS_DIA,...HORAS_NOITE].forEach(h=>{ const v=parseCelVal(rd[campoH(h)]||'').num; if(v<=0) return;
+      HORAS_TODAS.forEach(h=>{ const v=parseCelVal(rd[campoH(h)]||'').num; if(v<=0) return;
         const me=metaHora(metaDoDia,h,rd); if(me<=0) return; mDia+=me; pDia+=v; });
       if(mDia<=0) return;
       metaAcum+=mDia; prodMeta+=pDia; diasComMeta++; somaMetaH+=metaDoDia;
@@ -3705,7 +3713,7 @@ function viewRelMensal(){
     </div>`;
   }
 
-  const HORAS=[...HORAS_DIA,...HORAS_NOITE];
+  const HORAS=HORAS_TODAS;
   const metasAtingidas = ROBOS.map(robo=>{
     let atingiu=0,naoAtingiu=0,justif=0, cod='—';
     diasComDados.forEach(d=>{
@@ -3773,7 +3781,7 @@ function viewRelAnual(){
     if(!mesData[m]) mesData[m]={totalGeral:0,totalDia:0,totalNoite:0,dias:new Set(),robos:{},pecas:{}};
     let algumaProd=false;
     ROBOS.forEach(r=>{ const rk=String(r); const rd=diaData[rk]||{};
-      const tDia=HORAS_DIA.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
+      const tDia=HORAS_DIA_TODAS.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
       const tNoi=HORAS_NOITE.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
       const tot=tDia+tNoi; if(tot>0) algumaProd=true;
       if(!mesData[m].robos[rk]) mesData[m].robos[rk]={total:0,dias:0};
@@ -3956,7 +3964,7 @@ function _ppmPeriodo(){
   return {modo:_ppmModo, iniMs, fimMs, label, numDias, gran};
 }
 function _ppmAgregar(per){
-  const out={}, md=prod().metas_dias||{}, HORAS=[...HORAS_DIA,...HORAS_NOITE];
+  const out={}, md=prod().metas_dias||{}, HORAS=HORAS_TODAS;
   Object.entries(md).forEach(([chave,diaData])=>{
     if(!diaData || !_ppecaEmPeriodo(chave,per)) return;
     Object.keys(robos()).forEach(robo=>{
@@ -4018,7 +4026,7 @@ function _ppmRenderLista(){
   }
   const maxTotal=Math.max(...codigos.map(c=>dados[c].total),1);
   const corAcento = per.modo==='ano' ? 'var(--blue)' : 'var(--ok)';
-  const HORAS=[...HORAS_DIA,...HORAS_NOITE];
+  const HORAS=HORAS_TODAS;
   return codigos.map(cod=>{
     const d=dados[cod]; const total=d.total; const pct=Math.round(total/maxTotal*100);
     let sparkBars='', sparkLabel='';
@@ -4029,7 +4037,7 @@ function _ppmRenderLista(){
       sparkBars=vals.map((v,i)=>`<div title="${MESES[i]}: ${v.toLocaleString('pt-BR')}" style="width:12px;height:${v>0?Math.max(Math.round(v/mx*22),3):1}px;background:${v>0?'var(--blue)':'#1a2540'};border-radius:2px;flex-shrink:0"></div>`).join('');
     } else if(per.gran==='hora'){
       const mx=Math.max(...HORAS.map(h=>d.porHora[h]||0),1); sparkLabel='Horas do dia';
-      sparkBars=HORAS.map(h=>{ const v=d.porHora[h]||0; const cafe=ehCafe(h); return `<div title="${h}: ${v.toLocaleString('pt-BR')}${cafe?' (café)':''}" style="width:8px;height:${v>0?Math.max(Math.round(v/mx*22),3):1}px;background:${v>0?(cafe?'var(--ny)':'var(--ok)'):'#1a2540'};border-radius:2px;flex-shrink:0"></div>`; }).join('');
+      sparkBars=HORAS.filter(h=>h!==HORA_SABADO||d.porHora[h]).map(h=>{ const v=d.porHora[h]||0; const cafe=ehCafe(h); return `<div title="${h}: ${v.toLocaleString('pt-BR')}${cafe?' (café)':''}" style="width:8px;height:${v>0?Math.max(Math.round(v/mx*22),3):1}px;background:${v>0?(cafe?'var(--ny)':'var(--ok)'):'#1a2540'};border-radius:2px;flex-shrink:0"></div>`; }).join('');
     } else {
       const dias=[]; for(let t=per.iniMs;t<=per.fimMs;t+=_ppDIAMS){ const dt=new Date(t); dias.push(dt.getFullYear()+'_'+dt.getMonth()+'_'+dt.getDate()); }
       const mx=Math.max(...dias.map(k=>d.porDia[k]||0),1); sparkLabel=per.modo==='semana'?'Dias da semana':'Dias do período';
@@ -4109,9 +4117,9 @@ function _ppmAbrirDetalhe(cod, roboSel){
     kpi('Dias produtivos', diasProd+'/'+per.numDias, 'dias com produção', 'var(--blue)'),
     kpi('Robôs', String(robosOrd.length), robosOrd.length===1?'único robô':'robôs envolvidos', 'var(--purple)')
   ].filter(Boolean).join('');
-  const HORAS=[...HORAS_DIA,...HORAS_NOITE];
+  const HORAS=HORAS_TODAS;
   const mxH=Math.max(...HORAS.map(h=>d.porHora[h]||0),1);
-  const hbars=HORAS.map(h=>{ const v=d.porHora[h]||0; const cafe=ehCafe(h);
+  const hbars=HORAS.filter(h=>h!==HORA_SABADO||d.porHora[h]).map(h=>{ const v=d.porHora[h]||0; const cafe=ehCafe(h);
     return `<div class="ppd-hbar"><div class="ppd-hbar-v">${v>0?v.toLocaleString('pt-BR'):''}</div><div class="ppd-hbar-fill${cafe?' cafe':''}" style="height:${v>0?Math.max(Math.round(v/mxH*54),3):2}px"></div><div class="ppd-hbar-h">${h}${cafe?' ☕':''}${h===HORA_FECHA_NOITE&&temNoiteJunta?' *':''}</div></div>`;
   }).join('') + '';
   const notaNoite = (temNoiteJunta ? `<div class="ppd-nota">* 22:00 junta as 4 horas da noite (18h, 20h, 21h e 22h): a barra mostra as peças das 4 horas e nas médias ela conta como 4 horas.</div>` : '')
@@ -4159,7 +4167,7 @@ function codProducaoRobo(k){
 function funcProducaoRobo(k){
   const md=prod().metas_dias||{};
   const chaves=Object.keys(md).sort((a,b)=>{ const [aa,am,ad]=a.split('_').map(Number); const [ba,bm,bd]=b.split('_').map(Number); return (ba-aa)||(bm-am)||(bd-ad); });
-  const HH=[...HORAS_DIA,...HORAS_NOITE];
+  const HH=HORAS_TODAS;
   for(const ch of chaves){ const rd=md[ch]&&md[ch][String(k)]; if(!rd) continue;
     for(let i=HH.length-1;i>=0;i--){ const nome=rd["func_"+campoH(HH[i])]; if(nome&&String(nome).trim()) return {nome:String(nome).trim(),chave:ch,hora:HH[i]}; } }
   return null;
@@ -4329,7 +4337,7 @@ function desempenhoFunc(ano,mes){
     if(p[0]!==ano) return; if(mes!=null && p[1]!==mes) return;
     ROBOS.forEach(r=>{ const rk=String(r); const rd=dia[rk]; if(!rd) return;
       const meta=metaRoboEm(rk, chave);
-      [...HORAS_DIA,...HORAS_NOITE].forEach(hr=>{ const campo=campoH(hr);
+      HORAS_TODAS.forEach(hr=>{ const campo=campoH(hr);
         const val=parseCelVal(rd[campo]||'').num; if(val<=0) return;
         const nome=rd["func_"+campo]; if(!nome) return;
         const o=garante(nome), n=horasDaCelula(hr,rd);
@@ -4484,7 +4492,7 @@ function desempenhoFuncDetalhe(nome,ano,mes){
     if(p[0]!==ano) return; if(mes!=null && p[1]!==mes) return;
     ROBOS.forEach(r=>{ const rk=String(r); const rd=dia[rk]; if(!rd) return;
       const meta=metaRoboEm(rk, chave);
-      [...HORAS_DIA,...HORAS_NOITE].forEach(hr=>{ const campo=campoH(hr);
+      HORAS_TODAS.forEach(hr=>{ const campo=campoH(hr);
         if(rd["func_"+campo]!==nome) return;
         const val=parseCelVal(rd[campo]||'').num; if(val<=0) return;
         const n=horasDaCelula(hr,rd);
@@ -5292,7 +5300,7 @@ function _relRegenerar(i){
 
 /* motor de cálculo — fonte: Meta Diária da Cromo */
 function _relCalcular(codigoPeca,chaves){
-  const HORAS=[...HORAS_DIA,...HORAS_NOITE];
+  const HORAS=HORAS_TODAS;
   const cod=String(codigoPeca||'').trim().toUpperCase(); if(!cod) return null;
   const md=prod().metas_dias||{};
   let totalPecas=0; const porDia={},porHora={},porRobo={}; const diasComProd=new Set(),horasComProd=new Set();
@@ -5423,7 +5431,7 @@ function _relHeatmapHTML(r){
   return `<div class="rel-hm">${mesesHTML}<div class="rel-hm-leg">menos <div class="rel-hm-leg-cells">${legendaCells}</div> mais</div></div>`;
 }
 function _relChartHoraHTML(r){
-  const HORAS=[...HORAS_DIA,...HORAS_NOITE];
+  const HORAS=HORAS_TODAS;
   const dados=HORAS.map(h=>({h,v:r.porHora[h]||0})).filter(d=>d.v>0);
   if(!dados.length) return '<div class="rel-hist-empty">Sem produção horária registrada</div>';
   const max=Math.max(...dados.map(d=>d.v),1);
@@ -5560,7 +5568,7 @@ let _dashIdx=0, _dashGeral=false, _dashSeq=[], _dashSigMain="", _dashSigFoot="";
 const DASH_OK="#00ffae", DASH_FAIL="#ff6a00", DASH_RED="#ff2b5e", DASH_NONE="#4a5a7a", DASH_ADJ="#b46cff";
 function dashChave(){ const n=new Date(); return chaveData(n.getFullYear(),n.getMonth(),n.getDate()); }
 function dashDados(){ return prod().metas_dias[dashChave()]||{}; }
-function dashHoraAtual(){ const h=new Date().getHours(), all=[...HORAS_DIA,...HORAS_NOITE];
+function dashHoraAtual(){ const h=new Date().getHours(), all=[...horasDiaPara(dashChave()),...HORAS_NOITE];
   const s=String(h).padStart(2,'0')+":00"; if(all.includes(s)) return s;
   for(let i=all.length-1;i>=0;i--){ if(parseInt(all[i])<h) return all[i]; } return all[0]; }
 function dashRobos(){ return Object.keys(robos()).sort((a,b)=>Number(a)-Number(b)); }
@@ -5894,7 +5902,7 @@ function dashRenderRobo(k){ const main=document.getElementById("dashMain"); cons
     </div></div></div>`; dashFit(); }
 
 function dashRenderGeral(){ const main=document.getElementById("dashMain"); if(!main) return;
-  const dd=dashDados(), hora=dashHoraAtual(), horas=[...HORAS_DIA,...HORAS_NOITE], rb=dashRobos();
+  const dd=dashDados(), hora=dashHoraAtual(), horas=[...horasDiaPara(dashChave()),...HORAS_NOITE], rb=dashRobos();
   const sig="G|"+hora+"|"+JSON.stringify(dd)+"|"+rb.map(k=>metaRoboEm(k,dashChave())).join(','); if(sig===_dashSigMain) return; _dashSigMain=sig;
   let totalGeral=0;
   const linhas=rb.map(k=>{ const rd=dd[k]||{}, meta=metaRoboEm(k, dashChave());
@@ -5912,7 +5920,7 @@ function dashRenderGeral(){ const main=document.getElementById("dashMain"); if(!
     <div class="dash-dots">${rb.map(()=>`<i></i>`).join('')}<i class="on g"></i></div></div></div>`; dashFit(); }
 
 function dashRenderFooter(){ const f=document.getElementById("dashHoras"); if(!f) return;
-  const dd=dashDados(), hora=dashHoraAtual(), horas=[...HORAS_DIA,...HORAS_NOITE], rb=dashRobos();
+  const dd=dashDados(), hora=dashHoraAtual(), horas=[...horasDiaPara(dashChave()),...HORAS_NOITE], rb=dashRobos();
   const sig="F|"+hora+"|"+JSON.stringify(dd)+"|"+rb.map(k=>metaRoboEm(k,dashChave())).join(','); if(sig===_dashSigFoot) return; _dashSigFoot=sig;
   const metaT=rb.reduce((s,k)=>s+metaRoboEm(k, dashChave()),0); let totalDiaV=0;
   f.innerHTML=horas.map(h=>{ const t=rb.reduce((s,k)=>s+parseCelVal((dd[k]||{})[campoH(h)]).num,0); totalDiaV+=t; const at=h===hora;
@@ -6472,7 +6480,7 @@ const GUIA = [
       {t:'Como apontar', passos:[
         'Escolha o <b>Dia</b>, o <b>Mês</b> e o <b>Ano</b>.',
         'Em cada robô, preencha a <b>Meta</b> (peças por hora) e o <b>Cód</b> (código da peça).',
-        'Digite as peças de cada hora na coluna da hora. O turno dia vai de 08:00 às 17:00 e o turno noite, de 18:00 às 22:00.',
+        'Digite as peças de cada hora na coluna da hora. O turno dia vai de 08:00 às 17:00 (no sábado começa na coluna 07:00) e o turno noite, de 18:00 às 22:00.',
         'Depois de digitar as peças de uma hora, aparece embaixo o campo "quem fez?": escreva ou escolha o funcionário da lista. É isso que alimenta a tela Funcionários.']},
       {t:'Cores e símbolos', defs:[
         ['Verde','A hora bateu a meta.'],
@@ -6851,7 +6859,7 @@ function _ctT(x){ return new Date(x.data_hora).getTime(); }
 function _ctNum(n){ return (n||0).toLocaleString('pt-BR'); }
 function _ctHora(x){ return new Date(x.data_hora).toLocaleTimeString('pt-BR',{hour12:false}); }
 // coluna da Meta Diária em que a peça cai — mesma regra da função cromo_slot do banco (rótulo = FIM da hora)
-function _ctSlot(d){ const h=d.getHours(); return ((h>=7&&h<=17)||(h>=19&&h<=21)) ? campoH(String(h+1).padStart(2,'0')+':00') : 'fora'; }
+function _ctSlot(d){ const h=d.getHours(), ini=d.getDay()===6?6:7; return ((h>=ini&&h<=17)||(h>=19&&h<=21)) ? campoH(String(h+1).padStart(2,'0')+':00') : 'fora'; }
 function _ctDur(s){ s=Math.round(s); if(s<60) return s+' s';
   if(s<3600) return Math.floor(s/60)+' min'+(s%60?' '+String(s%60).padStart(2,'0')+' s':'');
   return Math.floor(s/3600)+' h '+String(Math.floor(s%3600/60)).padStart(2,'0')+' min'; }
@@ -6953,7 +6961,7 @@ function _ctListaHtml(lista,maoRd,intv){
     _ct.rows.forEach(x=>{
       const dt=new Date(x.data_hora), campo=_ctSlot(dt);
       // fora das colunas são 3 horários diferentes: cada um tem o seu título (o total é o do dia, somando os três)
-      const fora=campo!=='fora'?'':(dt.getHours()<7?'Antes das 07:00':dt.getHours()===18?'Janta — das 18:00 às 19:00':'Depois das 22:00');
+      const fora=campo!=='fora'?'':(dt.getHours()<(dt.getDay()===6?6:7)?(dt.getDay()===6?'Antes das 06:00':'Antes das 07:00'):dt.getHours()===18?'Janta — das 18:00 às 19:00':'Depois das 22:00');
       if(campo+fora!==g){ g=campo+fora;
         const tot=(_ct.robo?[_ct.robo]:lista).reduce((s,r)=>s+(_ct.totSlot[r+'|'+campo]||0),0);
         const hr=campo==='fora'?'':campo.slice(1,3)+':'+campo.slice(3);

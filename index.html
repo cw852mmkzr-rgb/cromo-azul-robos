@@ -1603,6 +1603,35 @@ body.ap-on #app{zoom:1}
 .ct-msg{padding:26px 14px;text-align:center;color:var(--mut);font-size:14px;line-height:1.6}
 .ct-msg.err{color:#ffb3c0}
 .ct-mais{display:flex;margin:16px auto 0}
+/* Alterações da Meta (30/11/2026) — só HOST */
+.am-seg{display:inline-flex;border:1px solid rgba(0,240,255,.25);border-radius:8px;overflow:hidden}
+.am-seg button{font:inherit;font-size:12.5px;background:transparent;color:var(--mut);border:0;padding:7px 11px;cursor:pointer}
+.am-seg button.on{background:rgba(0,240,255,.14);color:var(--nc);font-weight:700}
+.am-ctl label{font-size:12px;color:var(--mut)}
+.am-fil{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.am-fil .inp{width:auto!important;min-width:140px;max-width:260px;flex:0 1 auto}
+.am-chk{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;color:var(--txt);background:transparent;cursor:pointer;padding:7px 11px;border:1px solid rgba(255,176,0,.35);border-radius:8px}
+.am-chk.on{background:rgba(255,176,0,.14);border-color:#ffc95c;color:#ffc95c}
+.am-cel{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;background:rgba(0,240,255,.12);color:var(--nc);border-radius:8px;padding:6px 10px}
+.am-cel button{font:inherit;background:none;border:0;color:var(--nc);cursor:pointer;font-weight:800}
+.am-row{display:grid;grid-template-columns:118px 54px 150px 1fr minmax(120px,190px);gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+.am-row .t{font-family:'Share Tech Mono',monospace;font-size:13.5px;color:#fff;white-space:nowrap}
+.am-row .t small{display:block;font-size:11px;color:var(--mut)}
+.am-row .r{font-weight:700}
+.am-row .c{background:none;border:0;padding:0;font:inherit;color:var(--txt);text-align:left;cursor:pointer;text-decoration:underline dotted rgba(0,240,255,.5);text-underline-offset:3px}
+.am-row .c:hover{color:var(--nc)}
+.am-row .v{min-width:0;overflow-wrap:anywhere}
+.am-row .v s{color:var(--mut)}
+.am-row .v b{color:#fff}
+.am-row .q{font-size:11.5px;color:var(--mut);overflow-wrap:anywhere}
+.am-d{display:inline-block;font-weight:800;font-size:12px;margin-left:8px}
+.am-d.up{color:#00ffae}.am-d.dn{color:#ff6a8a}
+.am-tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;margin-left:8px;background:rgba(255,176,0,.16);color:#ffc95c;white-space:nowrap}
+.am-tag.mt{background:rgba(255,43,94,.16);color:#ff8fa8}
+.am-tag.nt{background:rgba(255,255,255,.06);color:var(--mut);font-weight:600}
+.am-row.tarde{background:rgba(255,176,0,.05)}
+.am-eu{font-size:12px;color:var(--mut)}
+@media(max-width:760px){.am-row{grid-template-columns:96px 46px 1fr}.am-row .v{grid-column:1/-1;padding-left:4px}.am-row .q{grid-column:1/-1;padding-left:4px;margin-top:-4px}}
 @media(max-width:560px){.ct-robos{grid-template-columns:repeat(2,minmax(0,1fr))}.ct-row{grid-template-columns:78px 54px 1fr;gap:8px}.ct-row .x{grid-column:1/-1;text-align:left;padding-left:86px;margin-top:-4px}}
 /* Histórico de Metas (só HOST) */
 .hm-pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
@@ -1614,7 +1643,7 @@ body.ap-on #app{zoom:1}
 .hm-kpi{border-radius:8px;padding:13px 16px;min-width:0}
 .hm-kpi span{font-family:'Share Tech Mono',monospace;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
 .hm-kpi b{display:block;font-family:'Orbitron',sans-serif;font-size:24px;font-weight:700;color:var(--nc);margin:5px 0 3px;line-height:1.15;overflow-wrap:anywhere}
-.hm-kpi.ok b{color:#00ffae}.hm-kpi small{font-size:11.5px;color:var(--mut)}
+.hm-kpi.warn b{color:#ffc95c}.hm-kpi.ok b{color:#00ffae}.hm-kpi small{font-size:11.5px;color:var(--mut)}
 @media(max-width:560px){.hm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-kpi b{font-size:20px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2119,6 +2148,7 @@ const IC = {
 IC.guia = '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/>';
 IC.apostila = '<path d="M12 6.5C10.3 5 7.8 4.5 4 4.5v14c3.8 0 6.3.5 8 2 1.7-1.5 4.2-2 8-2v-14c-3.8 0-6.3.5-8 2z"/><path d="M12 6.5v14"/>';
 IC.histmetas = '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/>';
+IC.altmeta = '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><circle cx="18" cy="17" r="0.6"/>';
 IC.contagem = '<path d="M3 12h4l2-7 4 14 2-7h6"/><circle cx="20" cy="5" r="2"/>';
 const PAINEIS = [
   {id:"painel",    nome:"Painel",           sub:"Visão geral",           ico:IC.painel,  built:true},
@@ -2134,6 +2164,7 @@ const PAINEIS = [
   {id:"ger",       nome:"Gerenciar",        sub:"Configurações do host", ico:IC.ger,     built:true, host:true},
   {id:"contagem",  nome:"Contagem Automática",sub:"Só HOST · em preparação",ico:IC.contagem,built:true, host:true, soHost:true},
   {id:"histmetas", nome:"Histórico de Metas",sub:"Só HOST · peça a peça",ico:IC.histmetas,built:true, host:true, soHost:true},
+  {id:"altmeta",   nome:"Alterações da Meta",sub:"Só HOST · quem mudou o quê",ico:IC.altmeta,built:true, host:true, soHost:true},
   {id:"apostila",  nome:"Apostila",         sub:"Treinamento dos robôs", ico:IC.apostila,built:true},
   {id:"guia",      nome:"Guia",             sub:"Como usar o sistema",   ico:IC.guia,    built:true},
 ];
@@ -2320,7 +2351,7 @@ async function _gravar(){
       const agoraISO=new Date().toISOString();
       const filtro=srvVer ? "&atualizado_em=eq."+encodeURIComponent(srvVer) : "&atualizado_em=is.null";
       const r=await fetch(SUPABASE_URL+"/rest/v1/dados?id=eq.main"+filtro+"&select=id",{method:"PATCH",headers:{...HEADERS_SB,"Prefer":"return=representation"},
-        body:JSON.stringify({conteudo:dados,atualizado_em:agoraISO})});
+        body:JSON.stringify({conteudo:dados,atualizado_em:agoraISO,editor:_quemSalva(),editor_em:agoraISO})});
       if(!r.ok) throw new Error("HTTP "+r.status);
       const linhas=await r.json();
       if(Array.isArray(linhas) && linhas.length){
@@ -2531,7 +2562,7 @@ function renderMain(){
   else sig+=selDia+"_"+selMes+"_"+selAno+"|"+pecaBusca+_ppmModo+_ppmMes+_ppmAno+_ppmDataDia+_ppmDataSemana+_ppmDataIni+_ppmDataFim+"|"+JSON.stringify(prod().metas_dias)+"|"+JSON.stringify(Object.keys(robos()).map(k=>robos()[k].nome+robos()[k].meta_hora+robos()[k].status))+"|P"+Object.keys(pecasObj()).length+":"+JSON.stringify(Object.keys(pecasObj()).map(c=>c+(pecasObj()[c].foto?'1':'0')))+"|"+_manutFiltro+_manutRobo+JSON.stringify(chamados())+"|MP"+JSON.stringify(mapaObj().pos||{})+"|R"+_relModo+_relDia+_relSemana+_relIni+_relFim+"|D"+(divisaoAtiva()?1:0)+"|F"+JSON.stringify(funcionarios());
   if(nav.sec==="painel" && nav.id==="painel") sig+="|H"+new Date().toDateString(); // virou o dia: o Painel redesenha com o dia novo
   if(nav.sec==="painel" && nav.id==="guia") sig="painel:guia|"+isHost+"|"+isGerente;
-  if(nav.sec==="painel" && (nav.id==="contagem"||nav.id==="histmetas")) sig="painel:"+nav.id;   // a tela se atualiza sozinha (_ctPinta)
+  if(nav.sec==="painel" && (nav.id==="contagem"||nav.id==="histmetas"||nav.id==="altmeta")) sig="painel:"+nav.id+(nav.id==="altmeta"?"|"+_am.por+_am.de+_am.ate:"");   // a tela se atualiza sozinha (_ctPinta)
   document.body.classList.toggle("ap-on", nav.sec==="painel" && nav.id==="apostila"); // sem as linhas de CRT sobre as páginas brancas
   if(nav.sec==="painel" && nav.id==="apostila") sig="painel:apostila|"+isHost+"|"+isGerente+"|"+(!!_apSenha)+"|"+(_apInfo?_apInfo.versao:0);
   if(_apFlip && !(nav.sec==="painel" && nav.id==="apostila") && sig!==_mainSig){ if(document.querySelector('.ap-zoom')) _apZFechar(); if(document.querySelector('.ap-fs')) _apSaiFsCss(); try{ _apFlip.destroy(); }catch(e){} _apFlip=null; if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
@@ -2552,6 +2583,7 @@ function renderMain(){
   else if(p.id==="func") box.innerHTML=viewFuncionarios();
   else if(p.id==="contagem"){ box.innerHTML=viewContagem(); _ctIniciar(); }
   else if(p.id==="histmetas"){ box.innerHTML=viewHistMetas(); _ctIniciar(); }
+  else if(p.id==="altmeta"){ box.innerHTML=viewAltMeta(); _amCarregar(); }
   else if(p.id==="guia") box.innerHTML=viewGuia();
   else if(p.id==="apostila"){ if(_apFlip){ try{ _apFlip.destroy(); }catch(e){} _apFlip=null; } box.innerHTML=viewApostila(); if(_apSenha&&_apInfo) setTimeout(_apMontar,0); }
   else if(p.id==="relat"){ if(isHost && !isGerente){ box.innerHTML=pageHead(IC.relat,"Relatórios","Relatório executivo por peça")+`<div id="relHostWrap" class="relhost"></div>`; renderRelatoriosApp(); } else { box.innerHTML=viewRelatBloqueado("relat"); } }
@@ -7043,6 +7075,145 @@ function _ctPinta(){
     corpo=_ctListaHtml(lista,maoRd,intv)+(_ct.fim?'':`<button type="button" class="btn ghost tiny ct-mais" onclick="_ctCarregar('mais')">Mostrar peças mais antigas</button>`);
   }
   w.innerHTML=cards+(_ct.erro&&_ct.carregado?`<div class="ct-msg err">${esc(_ct.erro)}</div>`:'')+`<div class="card glass">${corpo}</div>`;
+}
+
+/* ---------- ALTERAÇÕES DA META (30/11/2026) — só HOST ----------
+   Cada mudança da Meta Diária fica na tabela meta_alteracoes (gatilho trg_log_meta no banco).
+   Quem salvou vem de editor/editor_em, que o _gravar manda junto com cada gravação (_quemSalva). */
+function _aparelhoId(){
+  try{ let id=localStorage.getItem('cromo_aparelho');
+    if(!id){ const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; id=''; for(let i=0;i<4;i++) id+=L[Math.floor(Math.random()*L.length)]; localStorage.setItem('cromo_aparelho',id); }
+    return id; }catch(e){ return '????'; }
+}
+function _aparelhoNome(){
+  const ua=navigator.userAgent||'';
+  const so=/Android/i.test(ua)?'Android':/iPhone|iPad|iPod/i.test(ua)?'iPhone':/Windows/i.test(ua)?'Windows':/Mac OS/i.test(ua)?'Mac':/Linux/i.test(ua)?'Linux':'Outro';
+  const nv=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/SamsungBrowser/.test(ua)?'Samsung':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'navegador';
+  return so+' '+nv;
+}
+function _quemSalva(){ return (isGerente?'Gestor':(isHost?'HOST':'Visualizador'))+' · '+_aparelhoNome()+' · ap '+_aparelhoId(); }
+
+let _am={por:'producao', de:null, ate:null, robo:'', tipo:'', tarde:false, busca:'', cel:null, rows:[], carregado:false, erro:''};
+function _amDataISO(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function viewAltMeta(){
+  if(!_am.de){ const h=new Date(), a=new Date(h.getFullYear(),h.getMonth(),h.getDate()-6); _am.de=_amDataISO(a); _am.ate=_amDataISO(h); }
+  return pageHead(IC.altmeta,"Alterações da Meta","Só HOST · quem mudou o quê na Meta Diária, e quando",
+      `<span class="am-eu" title="Cada aparelho tem um código. É assim que ele aparece na coluna Quem.">Este aparelho: <b>ap ${esc(_aparelhoId())}</b></span>`)
+    + `<div class="card glass am-ctl"><div class="ct-ctl">
+        <div class="am-seg" role="group" aria-label="Filtrar datas por">
+          <button type="button" class="${_am.por==='producao'?'on':''}" onclick="_amSet('por','producao')">Dia da produção</button>
+          <button type="button" class="${_am.por==='feito'?'on':''}" onclick="_amSet('por','feito')">Dia da mudança</button>
+        </div>
+        <label>de</label><input type="date" class="inp" value="${_am.de}" onchange="_amSet('de',this.value)" aria-label="De">
+        <label>até</label><input type="date" class="inp" value="${_am.ate}" onchange="_amSet('ate',this.value)" aria-label="Até">
+        <button type="button" class="btn ghost tiny" onclick="_amCarregar()">Atualizar</button>
+      </div></div>
+      <div id="amWrap"><div class="card glass"><div class="ct-msg">Carregando…</div></div></div>`;
+}
+function _amSet(k,v){
+  _am[k]=v;
+  if(k==='por'||k==='de'||k==='ate'){
+    if(_am.de&&_am.ate&&_am.de>_am.ate){ const t=_am.de; _am.de=_am.ate; _am.ate=t; }
+    _am.carregado=false; _mainSig=''; renderMain(); return;   // renderMain chama _amCarregar de novo
+  }
+  _amPinta();
+}
+async function _amCarregar(){
+  if(!_ehHostPleno()) return;
+  _am.erro='';
+  try{
+    const h={...HEADERS_SB}; delete h.Prefer;
+    const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/meta_alteracoes_listar",{method:"POST",headers:h,body:JSON.stringify({p_de:_am.de,p_ate:_am.ate,p_por:_am.por})});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    _am.rows=await r.json(); _am.carregado=true;
+  }catch(e){ _am.erro='Não consegui ler as alterações ('+(e.message||e)+').'; }
+  _amPinta();
+}
+const _AM_TIPOS={'':'Tudo','pecas':'Peças','func':'Quem fez','just':'Justificativa','meta':'Meta/hora','cod':'Código','pontos':'Pontos'};
+function _amTipo(c){ return /^h[0-9]{4}$/.test(c)?'pecas':/^func_h/.test(c)?'func':/^(just|mot)_h/.test(c)?'just':(c==='meta'||c==='cod'||c==='pontos')?c:'outro'; }
+function _amHoraCampo(c){ const m=String(c).match(/h([0-9]{2})([0-9]{2})$/); return m?m[1]+':'+m[2]:''; }
+function _amRotulo(c){ const t=_amTipo(c), h=_amHoraCampo(c);
+  return t==='pecas'?'Peças '+h : t==='func'?'Quem fez '+h : t==='just'?'Justificativa '+h : t==='meta'?'Meta/hora' : t==='cod'?'Código' : t==='pontos'?'Pontos' : c; }
+// minutos entre o fim da hora (a coluna 09:00 fecha às 09:00) e a mudança; null se o campo não é de uma hora
+function _amAtraso(x){ const h=_amHoraCampo(x.campo); if(!h||!x.dia) return null;
+  const p=x.dia.split('-').map(Number), fim=new Date(p[0],p[1]-1,p[2],parseInt(h,10),parseInt(h.slice(3),10));
+  return Math.round((new Date(x.quando)-fim)/60000); }
+function _amDur(min){ if(min<60) return min+' min'; const d=Math.floor(min/1440), h=Math.floor((min%1440)/60), m=min%60;
+  return d?d+'d'+(h?' '+h+'h':''):h+'h'+(m?String(m).padStart(2,'0'):''); }
+function _amFiltrar(){
+  const b=_am.busca.trim().toLowerCase();
+  return _am.rows.filter(x=>{
+    if(_am.cel) return x.chave_dia===_am.cel.chave_dia && x.robo===_am.cel.robo && x.campo===_am.cel.campo;
+    if(_am.robo && x.robo!==_am.robo) return false;
+    if(_am.tipo && _amTipo(x.campo)!==_am.tipo) return false;
+    if(_am.tarde && !_amTarde(x)) return false;
+    if(b && !String(x.quem||'').toLowerCase().includes(b) && !String(x.antes||'').toLowerCase().includes(b) && !String(x.depois||'').toLowerCase().includes(b)) return false;
+    return true; });
+}
+// "mudado depois" = trocou um valor que JÁ existia, mais de 1h depois da hora (lançar atrasado pela 1ª vez não é suspeito)
+function _amTarde(x){ const a=_amAtraso(x); return a!=null && a>60 && x.antes!=null; }
+function _amCelula(i){ const x=_amFiltrar()[i]; if(!x) return; _am.cel={chave_dia:x.chave_dia,robo:x.robo,campo:x.campo,dia:x.dia}; _amPinta(); }
+function _amBuscar(v){ _am.busca=v; clearTimeout(window._amBT); window._amBT=setTimeout(_amPinta,250); }
+function _amPinta(){
+  const w=document.getElementById('amWrap'); if(!w) return;
+  if(_am.erro && !_am.carregado){ w.innerHTML=`<div class="card glass"><div class="ct-msg err">${esc(_am.erro)}</div></div>`; return; }
+  if(!_am.carregado) return;
+  const lista=_amFiltrar(), fmtD=s=>{ const p=String(s||'').split('-'); return p.length===3?p[2]+'/'+p[1]:'—'; };
+  const DS=['dom','seg','ter','qua','qui','sex','sáb'];
+  const grpDe=y=>_am.por==='feito' ? _amDataISO(new Date(y.quando)) : (y.dia||'');
+  // KPIs do que está filtrado
+  const tardes=lista.filter(_amTarde);
+  let maisTarde=0; tardes.forEach(x=>{ if(_amTipo(x.campo)!=='pecas') return; const a=parseCelVal(x.antes||'').num, d=parseCelVal(x.depois||'').num; if(d>a) maisTarde+=d-a; });
+  const porQuem={}; lista.forEach(x=>{ const q=x.quem||'—'; porQuem[q]=(porQuem[q]||0)+1; });
+  const topQ=Object.entries(porQuem).sort((a,b)=>b[1]-a[1])[0];
+  const kpi=(tit,val,leg,cls)=>`<div class="hm-kpi glass ${cls||''}"><span>${tit}</span><b>${val}</b><small>${leg}</small></div>`;
+  const robosL=[...new Set(_am.rows.map(x=>x.robo))].sort();
+  const pill=(r,nome)=>`<button type="button" class="hm-pill ${_am.robo===r?'on':''}" onclick="_amSet('robo','${esc(r)}')">${esc(nome)}</button>`;
+  let h=`<div class="hm-kpis">
+      ${kpi('Alterações',lista.length.toLocaleString('pt-BR'),_am.cel?'nesta célula':'no período e filtro')}
+      ${kpi('Mudadas depois da hora',tardes.length.toLocaleString('pt-BR'),'valor que já existia, trocado mais de 1h depois',tardes.length?'warn':'ok')}
+      ${kpi('Peças a mais nessas mudanças',(maisTarde?'+':'')+maisTarde.toLocaleString('pt-BR'),'quanto as horas aumentaram depois',maisTarde?'warn':'')}
+      ${kpi('Quem mais alterou',topQ?topQ[1].toLocaleString('pt-BR'):'—',topQ?esc(topQ[0]):'ninguém')}
+    </div>`;
+  if(_am.cel){
+    h+=`<div class="am-fil"><span class="am-cel">Só esta célula: ${fmtD(_am.cel.dia)} · R-${esc(_am.cel.robo)} · ${esc(_amRotulo(_am.cel.campo))} <button type="button" onclick="_am.cel=null;_amPinta()" aria-label="Mostrar tudo">✕</button></span></div>`;
+  } else {
+    h+=`<div class="hm-pills">${pill('','Todos')}${robosL.map(r=>pill(r,'R-'+r)).join('')}</div>
+      <div class="am-fil">
+        <select class="inp" onchange="_amSet('tipo',this.value)" aria-label="Tipo">${Object.entries(_AM_TIPOS).map(([k,v])=>`<option value="${k}" ${_am.tipo===k?'selected':''}>${v}</option>`).join('')}</select>
+        <button type="button" class="am-chk ${_am.tarde?'on':''}" onclick="_amSet('tarde',!_am.tarde)">⚠ Só valores mudados depois da hora</button>
+        <input class="inp" id="amBusca" placeholder="Buscar nome ou valor" value="${esc(_am.busca)}" oninput="_amBuscar(this.value)" aria-label="Buscar">
+      </div>`;
+  }
+  let corpo='';
+  if(!lista.length) corpo=`<div class="ct-msg">Nenhuma alteração ${_am.rows.length?'com esse filtro':'nesse período'}.${_am.rows.length?'':'<br>O registro começa em 25/11/2026 (antes disso o banco não guardava as versões).'}</div>`;
+  else{
+    const cont={}; lista.forEach(y=>{ const k=grpDe(y); cont[k]=(cont[k]||0)+1; });
+    let g=null;
+    lista.slice(0,1500).forEach((x,i)=>{
+      const grp=grpDe(x);
+      if(grp!==g){ g=grp; const p=grp.split('-').map(Number), dt=p.length===3?new Date(p[0],p[1]-1,p[2]):null, n=cont[grp]||0;
+        corpo+=`<div class="ct-grp"><b>${dt?DS[dt.getDay()]+' '+fmtD(grp):'—'}</b><span>${_am.por==='feito'?'mudanças feitas neste dia':'produção deste dia'} · ${n} alteraç${n===1?'ão':'ões'}</span></div>`; }
+      const q=new Date(x.quando), at=_amAtraso(x), tarde=_amTarde(x), tp=_amTipo(x.campo);
+      let delta='';
+      if(tp==='pecas'){ const a=parseCelVal(x.antes||'').num, d=parseCelVal(x.depois||'').num; if(d!==a) delta=`<span class="am-d ${d>a?'up':'dn'}">${d>a?'+':'−'}${Math.abs(d-a)}</span>`; }
+      const v=x.antes==null ? `<b>${esc(x.depois)}</b> <small style="color:var(--mut)">(lançou)</small>`
+            : x.depois==null ? `<s>${esc(x.antes)}</s> <small style="color:var(--mut)">(apagou)</small>`
+            : `<s>${esc(x.antes)}</s> → <b>${esc(x.depois)}</b>`;
+      const dq=_amDataISO(q), sub=_am.por==='feito' ? 'prod. '+fmtD(x.dia) : (dq!==x.dia?'em '+fmtD(dq):'');
+      corpo+=`<div class="am-row ${tarde?'tarde':''}">
+        <div class="t">${String(q.getHours()).padStart(2,'0')}:${String(q.getMinutes()).padStart(2,'0')}:${String(q.getSeconds()).padStart(2,'0')}${sub?`<small>${sub}</small>`:''}</div>
+        <div class="r">R-${esc(x.robo)}</div>
+        <div>${_am.cel?esc(_amRotulo(x.campo)):`<button type="button" class="c" onclick="_amCelula(${i})" title="Ver todas as mudanças desta célula">${esc(_amRotulo(x.campo))}</button>`}</div>
+        <div class="v">${v}${delta}${tarde?`<span class="am-tag ${at>240?'mt':''}">⚠ mudou ${_amDur(at)} depois da hora</span>`:(at!=null&&at>60?`<span class="am-tag nt">lançado ${_amDur(at)} depois</span>`:'')}</div>
+        <div class="q">${esc(x.quem||'—')}</div>
+      </div>`;
+    });
+    if(lista.length>1500) corpo+=`<div class="ct-msg">Mostrando as 1.500 mais recentes de ${lista.length.toLocaleString('pt-BR')}. Use os filtros para ver as outras.</div>`;
+  }
+  const bAnt=document.getElementById('amBusca'), focada=bAnt&&document.activeElement===bAnt;
+  w.innerHTML=h+(_am.erro?`<div class="ct-msg err">${esc(_am.erro)}</div>`:'')+`<div class="card glass">${corpo}</div>`;
+  if(focada){ const e=document.getElementById('amBusca'); if(e){ e.focus(); e.setSelectionRange(e.value.length,e.value.length); } }
 }
 
 precarregarConfig();

@@ -3039,7 +3039,7 @@ function _aplicarMetaDaquiPraFrente(chaveBase, cod, meta){
   });
   return dias;
 }
-function setMetaHoraRobo(chave,robo,v){ if(!isHost) return;
+function setMetaHoraRobo(chave,robo,v){ if(!isHost||_travaGestor(chave,'meta')){ _mainSig='';renderMainSoon(); return; }
   v=String(v).replace(",",".").trim();
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo];
@@ -3282,6 +3282,7 @@ function viewMeta(){
     + _leg('#f9f871','rgba(249,248,113,.12)','☕','Amarelo — café',`09:00 com meta menor (parada de ${CAFE_PARADA_MIN} min)`)
     + `</div>`;
   if(!isHost) head+=`<div class="legend" style="padding-left:6px">Somente leitura — entre como HOST para apontar produção.</div>`;
+  else if(isGerente && chave!==_chaveDiasAtras(0)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔒 ${chave===_chaveDiasAtras(1)?'Dia anterior: o Gestor só altera a coluna das 22:00. O resto só o HOST muda.':'Dia fechado: o Gestor só altera o dia de hoje. Para mudar este dia, fale com o HOST.'}</div>`;
   else if(divisaoAtiva()) head+=`<div class="legend"><span style="color:var(--ny)">➗ divisão ON — digite o total de pontos; dividimos pela coluna PTS</span></div>`;
 
   return head
@@ -3290,7 +3291,7 @@ function viewMeta(){
     + `<datalist id="pecaCods">${Object.keys(pecasObj()).map(c=>`<option value="${esc(c)}">${esc(nomePeca(c))}</option>`).join("")}</datalist>`
     + `<datalist id="funcDatalist">${funcionarios().map(n=>`<option value="${esc(n)}"></option>`).join("")}</datalist>`;
 }
-function setFuncHora(chave,robo,campo,nome,el){ if(!isHost) return;
+function setFuncHora(chave,robo,campo,nome,el){ if(!isHost||_travaGestor(chave,'func_'+campo)){ _mainSig='';renderMainSoon(); return; }
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo]; const key="func_"+campo; nome=String(nome||"").trim();
   if(!nome){ delete rd[key]; if(el) el.classList.remove('has'); saveDebounced(); return; }
@@ -3301,7 +3302,7 @@ function setFuncHora(chave,robo,campo,nome,el){ if(!isHost) return;
   rd[key]=match; if(el){ el.value=match; el.classList.add('has'); } saveDebounced(); }
 // mostra/esconde o campo de funcionário na hora conforme há valor digitado (instantâneo, sem re-render)
 function onMetaInput(el){ const f=el.parentElement.querySelector('.fhinp'); if(f) f.hidden = el.value.trim()===""; }
-function setCod(chave,robo,v){ if(!isHost) return;
+function setCod(chave,robo,v){ if(!isHost||_travaGestor(chave,'cod')){ _mainSig='';renderMainSoon(); return; }
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo];
   v=String(v).trim().toUpperCase();
@@ -3337,6 +3338,22 @@ function _metaEncaixa(){
   });
 }
 window.addEventListener('resize', ()=>{ clearTimeout(_metaEncaixa._t); _metaEncaixa._t = setTimeout(_metaEncaixa, 160); });
+// Gestor (01/12/2026): só altera o dia de HOJE; do dia anterior, só a coluna das 22:00 (peças, quem fez e motivo).
+// Dias mais antigos ficam só leitura para ele. O HOST continua alterando tudo.
+const GESTOR_CAMPO_ONTEM = /h2200$/;
+function _chaveDiasAtras(n){ const d=new Date(); d.setDate(d.getDate()-(n||0)); return chaveData(d.getFullYear(),d.getMonth(),d.getDate()); }
+function podeEditarMeta(chave,campo){
+  if(!isHost) return false;
+  if(!isGerente) return true;
+  if(chave===_chaveDiasAtras(0)) return true;
+  if(chave===_chaveDiasAtras(1)) return !!campo && GESTOR_CAMPO_ONTEM.test(campo);
+  return false;
+}
+function _travaGestor(chave,campo){
+  if(podeEditarMeta(chave,campo)) return false;
+  if(isHost) showToast(chave===_chaveDiasAtras(1)?'Dia anterior: o Gestor só altera a coluna das 22:00':'Dia fechado: o Gestor só altera o dia de hoje. Fale com o HOST.',true);
+  return true;
+}
 function metaTable(chave,md,horas){
   const rb=robos();
   const temFunc=funcionarios().length>0;
@@ -3354,13 +3371,13 @@ function metaTable(chave,md,horas){
     h+=`<tr>${statusCellRobo(r)}`;
     // META
     h+= fds ? `<td class="cmeta" style="color:var(--faint)" title="Sábado e domingo não têm meta — só as peças contam">—</td>`
-      : isHost ? `<td class="cmeta"><input class="minp" value="${esc(metaDia)}" placeholder="" title="Meta por hora deste dia. Digite para definir; vazio usa a meta do cadastro do robô (${metaPadrao||'não definida'}) só para colorir as células." onchange="setMetaHoraRobo('${chave}','${r}',this.value)"></td>`
+      : podeEditarMeta(chave,'meta') ? `<td class="cmeta"><input class="minp" value="${esc(metaDia)}" placeholder="" title="Meta por hora deste dia. Digite para definir; vazio usa a meta do cadastro do robô (${metaPadrao||'não definida'}) só para colorir as células." onchange="setMetaHoraRobo('${chave}','${r}',this.value)"></td>`
                : `<td class="cmeta" style="color:var(--blue)">${metaDia||(meta?meta:'—')}</td>`;
     // CÓD
-    h+= isHost ? `<td class="ccod"><input class="cinp" list="pecaCods" value="${esc(cod)}" placeholder="—" onchange="setCod('${chave}','${r}',this.value)"></td>`
+    h+= podeEditarMeta(chave,'cod') ? `<td class="ccod"><input class="cinp" list="pecaCods" value="${esc(cod)}" placeholder="—" onchange="setCod('${chave}','${r}',this.value)"></td>`
                : `<td class="ccod" style="color:var(--warn)">${cod?esc(cod):'—'}</td>`;
     // PTS
-    h+= isHost ? `<td class="cpts"><input class="pinp" type="number" min="0" value="${esc(pts)}" placeholder="pts" title="Pontos de solda — divide o valor digitado" onchange="setPontos('${chave}','${r}',this.value)"></td>`
+    h+= podeEditarMeta(chave,'pontos') ? `<td class="cpts"><input class="pinp" type="number" min="0" value="${esc(pts)}" placeholder="pts" title="Pontos de solda — divide o valor digitado" onchange="setPontos('${chave}','${r}',this.value)"></td>`
                : `<td class="cpts" style="color:var(--ny)">${pts!==''?esc(String(pts)):'—'}</td>`;
     // horas — quando a hora tem valor, mostra também o seletor de funcionário
     horas.forEach(hr=>{ const campo=campoH(hr); const raw=rd[campo]||""; const pv=parseCelVal(raw); linTot+=pv.num;
@@ -3374,7 +3391,7 @@ function metaTable(chave,md,horas){
       const jus = (raw!=="" && pv.adj) ? _justTxt(rd,campo) : null;
       const jusTit = jus!==null ? ` title="⏸ Parada justificada — ${jus?esc(jus):'sem motivo informado'}"` : "";
       const jusBtn = jus!==null ? `<button type="button" class="just-b${jus?' has':''}" aria-label="Motivo da parada"${jusTit} onclick="event.stopPropagation();abrirJust('${chave}','${r}','${campo}')">💬</button>` : "";
-      if(isHost){
+      if(podeEditarMeta(chave,campo)){
         h+=`<td class="hcell${cafe?' cafe-td':''}"${jusTit||cafeTit}><input class="${cls}" value="${esc(raw)}"${jusTit} oninput="onMetaInput(this)" onchange="setMeta('${chave}','${r}','${campo}',this.value,this)">`
           + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(func)}" placeholder="quem fez?" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
           + njTag + jusBtn + `</td>`;
@@ -3396,7 +3413,7 @@ function metaTable(chave,md,horas){
 const PTS_VISIVEL = false;
 function divisaoAtiva(){ if(!PTS_VISIVEL) return false; return !(dados&&dados.config&&dados.config.divisao_pontos===false); }
 function setMeta(chave,robo,campo,v,el){
-  if(!isHost) return;
+  if(!isHost||_travaGestor(chave,campo)){ _mainSig='';renderMainSoon(); return; }
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo];
   v=String(v).trim();
@@ -3433,21 +3450,23 @@ function abrirJust(chave,robo,campo,aoLancar){
   const p=chave.split('_').map(Number), dt=String(p[2]).padStart(2,'0')+'/'+String(p[1]+1).padStart(2,'0');
   const j=_justObj(rd,campo), func=rd['func_'+campo]||'';
   document.getElementById('justInfo').innerHTML=`Robô <b>${esc(String(robo))}</b> · <b>${esc(hora)}</b> · ${dt} — <b>${parseCelVal(raw).num}</b> peças${func?' · '+esc(func):''}`;
-  const ta=document.getElementById('justTxt'); ta.value=j?j.txt||'':''; ta.readOnly=!isHost;
-  ta.placeholder=isHost?'Escreva o motivo da parada (ex.: troca de eletrodo, falta de peça, manutenção, setup...)':'Nenhum motivo foi escrito para esta hora.';
+  const ed=podeEditarMeta(chave,'just_'+campo);
+  const ta=document.getElementById('justTxt'); ta.value=j?j.txt||'':''; ta.readOnly=!ed;
+  ta.placeholder=ed?'Escreva o motivo da parada (ex.: troca de eletrodo, falta de peça, manutenção, setup...)':'Nenhum motivo foi escrito para esta hora.';
   document.getElementById('justQuem').textContent = j&&j.txt ? ('Escrito por '+_justAutor(j.por)+(j.em?' em '+new Date(j.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'')) : (aoLancar?'Você marcou esta hora com # (parada justificada). Ela fica fora da conta de metas.':'');
   // .btn tem display próprio, então o atributo hidden não esconde: usa style.display
-  document.getElementById('justSalvar').style.display=isHost?'':'none';
-  document.getElementById('justApagar').style.display=(isHost && j && j.txt)?'':'none';
-  document.getElementById('justFechar').textContent=isHost?(aoLancar?'Depois':'Cancelar'):'Fechar';
+  document.getElementById('justSalvar').style.display=ed?'':'none';
+  document.getElementById('justApagar').style.display=(ed && j && j.txt)?'':'none';
+  document.getElementById('justFechar').textContent=ed?(aoLancar?'Depois':'Cancelar'):'Fechar';
   openModal('modalJust');
-  if(isHost) setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },40);
+  if(ed) setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },40);
 }
 // quem escreveu o motivo: o HOST é a ELIANE
 const HOST_NOME = 'ELIANE';
 function _justAutor(por){ por=String(por||'HOST'); return por==='HOST' ? 'HOST — '+HOST_NOME : por; }
 function salvarJust(apagar){
   if(!isHost || !_justCtx) return;
+  if(_travaGestor(_justCtx.chave,'just_'+_justCtx.campo)){ closeModal('modalJust'); _justCtx=null; return; }
   const {chave,robo,campo}=_justCtx; const p=prod();
   const rd=(p.metas_dias[chave]||{})[robo]; if(!rd){ closeModal('modalJust'); return; }
   const txt=apagar?'':String(document.getElementById('justTxt').value||'').trim().slice(0,300);
@@ -3456,7 +3475,7 @@ function salvarJust(apagar){
   _mainSig=""; saveDebounced(); renderMainSoon();
   showToast(txt?'Motivo salvo ✓':'Motivo apagado', false, true);
 }
-function setPontos(chave,robo,v){ if(!isHost) return;
+function setPontos(chave,robo,v){ if(!isHost||_travaGestor(chave,'pontos')){ _mainSig='';renderMainSoon(); return; }
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo];
   const n=parseInt(String(v).trim())||0;
@@ -3472,6 +3491,7 @@ function toggleDivisao(){ if(!isHost) return;
 }
 function copiarDiaAnterior(){
   if(!isHost){ showToast("Entre como HOST para copiar",true); return; }
+  if(isGerente && chaveData(selAno,selMes,selDia)!==_chaveDiasAtras(0)){ showToast('O Gestor só copia para o dia de hoje',true); return; }
   const md=prod().metas_dias||{};
   // procura o dia mais recente com dados anterior a (selAno,selMes,selDia)
   let a=selAno,m=selMes,d=selDia-1;

@@ -2499,8 +2499,9 @@ else _loginAplicaBloqueio();
 })();
 
 function autoLogin(){
-  if(loginBloqueado()) return;
   const pw=document.getElementById("pwInput").value.trim();
+  if(!pw){ startViewer(); return; }   // Entrar sem senha = Visualizador (livre, não conta tentativa)
+  if(loginBloqueado()) return;
   if(pw===ADMIN_PW || (_senhaHost && pw===_senhaHost)){ loginAcertou(); isHost=true; isGerente=false; enterApp(); }
   else if(pw===GESTOR_PW){ loginAcertou(); isHost=true; isGerente=true; enterApp(); }
   else { loginErrou(); }

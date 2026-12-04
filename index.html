@@ -1909,6 +1909,7 @@ const SUPABASE_URL = "https://zgetqjplwueeychpnshv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnZXRxanBsd3VlZXljaHBuc2h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4ODg2NzcsImV4cCI6MjEwNDQ2NDY3N30.WeW_TDh5nwgjAKc2YDja0pBftzeMuP4iad79wEoUDwQ";
 const ADMIN_PW     = "cromo3102";
 const GESTOR_PWS   = ["eli299","cromo992"];   // acesso Gestor: edita tudo, sem backup/restaurar e sem aba Gerenciar
+const GESTOR_PW_ALTMETA = "cromo992";        // só este Gestor vê a aba Alterações da Meta
 
 // Escala automática da interface pela largura da janela (ver CSS "Escala automática").
 // 1400px de largura = tamanho normal; monitor grande aumenta (até 1,6x), notebook pequeno reduz um pouco (até 0,9x).
@@ -2185,7 +2186,7 @@ function buildDefault(){
    ============================================================ */
 let dados = null;            // objeto conteudo completo
 let nav = {sec:"painel", id:"painel"};
-let isHost = false, isGerente = false, pollTimer = null;
+let isHost = false, isGerente = false, gestorAltMeta = false, pollTimer = null;
 let lastUserAction = 0, _saveTimer = null, _mainSig = "";
 /* seletores de período (Meta Diária / Produção Mensal) */
 const hoje = new Date();
@@ -2502,11 +2503,11 @@ function autoLogin(){
   const pw=document.getElementById("pwInput").value.trim();
   if(!pw){ startViewer(); return; }   // Entrar sem senha = Visualizador (livre, não conta tentativa)
   if(loginBloqueado()) return;
-  if(pw===ADMIN_PW || (_senhaHost && pw===_senhaHost)){ loginAcertou(); isHost=true; isGerente=false; enterApp(); }
-  else if(GESTOR_PWS.includes(pw)){ loginAcertou(); isHost=true; isGerente=true; enterApp(); }
+  if(pw===ADMIN_PW || (_senhaHost && pw===_senhaHost)){ loginAcertou(); isHost=true; isGerente=false; gestorAltMeta=false; enterApp(); }
+  else if(GESTOR_PWS.includes(pw)){ loginAcertou(); isHost=true; isGerente=true; gestorAltMeta=(pw===GESTOR_PW_ALTMETA); enterApp(); }
   else { loginErrou(); }
 }
-function startViewer(){ isHost=false; isGerente=false; enterApp(); }
+function startViewer(){ isHost=false; isGerente=false; gestorAltMeta=false; enterApp(); }
 function enterApp(){
   document.getElementById("loginScreen").style.display="none";
   document.getElementById("dashScreen").style.display="none";
@@ -2515,12 +2516,12 @@ function enterApp(){
   if(isGerente){ badge.textContent="⚙ GESTOR"; badge.classList.add("host"); document.getElementById("btnConfig").style.display="none"; }
   else if(isHost){ badge.textContent="⚙ HOST"; badge.classList.add("host"); document.getElementById("btnConfig").style.display=""; }
   else{ badge.textContent="Visualizador"; badge.classList.remove("host"); document.getElementById("btnConfig").style.display="none"; }
-  if(nav.sec==="painel"){ const p=PAINEIS.find(x=>x.id===nav.id); if(p&&((p.host&&!isHost)||((p.id==="ger"||p.soHost)&&isGerente))) nav={sec:"painel",id:"mensal"}; }
+  if(nav.sec==="painel"){ const p=PAINEIS.find(x=>x.id===nav.id); if(p&&((p.host&&!isHost)||(p.id==="ger"&&isGerente)||(p.soHost&&!_podeSoHost(p.id)))) nav={sec:"painel",id:"mensal"}; }
   loadFromAPI();
   clearInterval(pollTimer); pollTimer=setInterval(loadFromAPI,5000);
 }
 function logout(){
-  clearInterval(pollTimer); isHost=false; isGerente=false; _mainSig="";
+  clearInterval(pollTimer); isHost=false; isGerente=false; gestorAltMeta=false; _mainSig="";
   document.getElementById("app").style.display="none";
   document.getElementById("pwInput").value="";
   document.getElementById("loginScreen").style.display="flex";
@@ -2538,7 +2539,8 @@ function renderNav(){
   let h=`<div class="side-sec">Painéis</div>`;
   PAINEIS.forEach(p=>{
     if(p.host&&!isHost) return;
-    if((p.id==="ger"||p.soHost)&&isGerente) return;
+    if(p.id==="ger"&&isGerente) return;
+    if(p.soHost&&!_podeSoHost(p.id)) return;
     const on=nav.sec==="painel"&&nav.id===p.id;
     h+=`<div class="nav-item nav-pn ${on?'active':''}" title="${p.sub}" onclick="goto('painel','${p.id}')">
       <div class="nav-ico"><svg viewBox="0 0 24 24">${p.ico}</svg></div>
@@ -2557,7 +2559,7 @@ function renderNav(){
 
 function renderMain(){
   const box=document.getElementById("main"); if(!box) return;
-  if(nav.sec==="painel" && !_ehHostPleno() && PAINEIS.some(x=>x.id===nav.id&&x.soHost)) nav={sec:"painel",id:"painel"};   // só HOST (nem Gestor, nem Visualizador)
+  if(nav.sec==="painel" && PAINEIS.some(x=>x.id===nav.id&&x.soHost) && !_podeSoHost(nav.id)) nav={sec:"painel",id:"painel"};   // só HOST (nem Gestor, nem Visualizador)
   let sig=nav.sec+":"+nav.id+"|"+isHost+"|";
   if(nav.sec==="robo") sig+=JSON.stringify(robos()[nav.id]||{});
   else sig+=selDia+"_"+selMes+"_"+selAno+"|"+pecaBusca+_ppmModo+_ppmMes+_ppmAno+_ppmDataDia+_ppmDataSemana+_ppmDataIni+_ppmDataFim+"|"+JSON.stringify(prod().metas_dias)+"|"+JSON.stringify(Object.keys(robos()).map(k=>robos()[k].nome+robos()[k].meta_hora+robos()[k].status))+"|P"+Object.keys(pecasObj()).length+":"+JSON.stringify(Object.keys(pecasObj()).map(c=>c+(pecasObj()[c].foto?'1':'0')))+"|"+_manutFiltro+_manutRobo+JSON.stringify(chamados())+"|MP"+JSON.stringify(mapaObj().pos||{})+"|R"+_relModo+_relDia+_relSemana+_relIni+_relFim+"|D"+(divisaoAtiva()?1:0)+"|F"+JSON.stringify(funcionarios());
@@ -6922,6 +6924,8 @@ function _ajudaBtn(id){ return `<button type="button" class="help-btn" onclick="
 const CT_PAG = 300;
 const _ct = { dia:'', seguir:true, robo:null, rows:[], fim:false, carregado:false, carregando:false, erro:'', semTabela:false, totRobo:{}, totSlot:{}, maxId:0, novos:new Set(), timer:null, tick:0, seq:0, okEm:0, sig:'' };
 function _ehHostPleno(){ return isHost && !isGerente; }
+// abas "só HOST": o HOST vê todas; o Gestor da senha GESTOR_PW_ALTMETA vê também a Alterações da Meta
+function _podeSoHost(id){ return _ehHostPleno() || (id==="altmeta" && isHost && isGerente && gestorAltMeta); }
 function _ctNaTela(){ return _ehHostPleno() && nav.sec==='painel' && (nav.id==='contagem'||nav.id==='histmetas') && document.getElementById('app').style.display!=='none' && !document.body.classList.contains('dash-on'); }
 function _ctIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function _ctHoje(){ return _ctIso(new Date()); }
@@ -7140,7 +7144,7 @@ function _amSet(k,v){
   _amPinta();
 }
 async function _amCarregar(){
-  if(!_ehHostPleno()) return;
+  if(!_podeSoHost("altmeta")) return;
   _am.erro='';
   try{
     const h={...HEADERS_SB}; delete h.Prefer;

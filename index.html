@@ -1908,7 +1908,7 @@ body.ap-on #app{zoom:1}
 const SUPABASE_URL = "https://zgetqjplwueeychpnshv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpnZXRxanBsd3VlZXljaHBuc2h2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4ODg2NzcsImV4cCI6MjEwNDQ2NDY3N30.WeW_TDh5nwgjAKc2YDja0pBftzeMuP4iad79wEoUDwQ";
 const ADMIN_PW     = "cromo3102";
-const GESTOR_PW    = "eli299";   // acesso Gestor: edita tudo, sem backup/restaurar e sem aba Gerenciar
+const GESTOR_PWS   = ["eli299","cromo992"];   // acesso Gestor: edita tudo, sem backup/restaurar e sem aba Gerenciar
 
 // Escala automática da interface pela largura da janela (ver CSS "Escala automática").
 // 1400px de largura = tamanho normal; monitor grande aumenta (até 1,6x), notebook pequeno reduz um pouco (até 0,9x).
@@ -2503,7 +2503,7 @@ function autoLogin(){
   if(!pw){ startViewer(); return; }   // Entrar sem senha = Visualizador (livre, não conta tentativa)
   if(loginBloqueado()) return;
   if(pw===ADMIN_PW || (_senhaHost && pw===_senhaHost)){ loginAcertou(); isHost=true; isGerente=false; enterApp(); }
-  else if(pw===GESTOR_PW){ loginAcertou(); isHost=true; isGerente=true; enterApp(); }
+  else if(GESTOR_PWS.includes(pw)){ loginAcertou(); isHost=true; isGerente=true; enterApp(); }
   else { loginErrou(); }
 }
 function startViewer(){ isHost=false; isGerente=false; enterApp(); }

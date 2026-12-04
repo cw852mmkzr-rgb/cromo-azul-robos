@@ -3285,6 +3285,7 @@ function viewMeta(){
     + _leg('#f9f871','rgba(249,248,113,.12)','☕','Amarelo — café',`09:00 com meta menor (parada de ${CAFE_PARADA_MIN} min)`)
     + `</div>`;
   if(!isHost) head+=`<div class="legend" style="padding-left:6px">Somente leitura — entre como HOST para apontar produção.</div>`;
+  else if(isGerente && _gestorDiaLiberado(chave)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔓 Liberado só hoje: o Gestor pode alterar este dia inteiro até a meia-noite.</div>`;
   else if(isGerente && chave!==_chaveDiasAtras(0)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔒 ${chave===_chaveDiasAtras(1)?'Dia anterior: o Gestor só altera a coluna das 22:00. O resto só o HOST muda.':'Dia fechado: o Gestor só altera o dia de hoje. Para mudar este dia, fale com o HOST.'}</div>`;
   else if(divisaoAtiva()) head+=`<div class="legend"><span style="color:var(--ny)">➗ divisão ON — digite o total de pontos; dividimos pela coluna PTS</span></div>`;
 
@@ -3345,10 +3346,14 @@ window.addEventListener('resize', ()=>{ clearTimeout(_metaEncaixa._t); _metaEnca
 // Dias mais antigos ficam só leitura para ele. O HOST continua alterando tudo.
 const GESTOR_CAMPO_ONTEM = /h2200$/;
 function _chaveDiasAtras(n){ const d=new Date(); d.setDate(d.getDate()-(n||0)); return chaveData(d.getFullYear(),d.getMonth(),d.getDate()); }
+// Liberação pontual (pedido de 04/12/2026): SÓ no dia 04/12 o Gestor altera o dia 03/12 inteiro. Sozinha deixa de valer no dia 05/12.
+const GESTOR_LIBERA = {hoje: chaveData(2026,11,4), dia: chaveData(2026,11,3)};
+function _gestorDiaLiberado(chave){ return _chaveDiasAtras(0)===GESTOR_LIBERA.hoje && chave===GESTOR_LIBERA.dia; }
 function podeEditarMeta(chave,campo){
   if(!isHost) return false;
   if(!isGerente) return true;
   if(chave===_chaveDiasAtras(0)) return true;
+  if(_gestorDiaLiberado(chave)) return true;
   if(chave===_chaveDiasAtras(1)) return !!campo && GESTOR_CAMPO_ONTEM.test(campo);
   return false;
 }

@@ -453,6 +453,12 @@ table.meta-t td.hcell.ok .fhtag{color:#00ffae}
 table.meta-t td.hcell.low .fhtag{color:#ff5c80}
 table.meta-t td.hcell.adj .fhtag{color:#c99bff}
 table.meta-t td.hcell .fhtag{font-size:10px;font-weight:600;color:var(--nc);font-family:'Share Tech Mono',monospace;margin-top:4px;opacity:.85;white-space:nowrap}
+/* 15/12/2026: no Visualizador o nome também abrevia e fica grande, em etiqueta (igual ao HOST) */
+table.meta-t td.hcell .fhtag{display:table;margin:5px auto 0;padding:3px 6px;border-radius:6px;border:1px solid rgba(0,240,255,.45);background:rgba(0,240,255,.07);font-family:'Space Grotesk',Arial,sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:0;line-height:1.15;opacity:1}
+table.meta-t td.hcell.ok .fhtag{border-color:rgba(0,255,174,.55);background:rgba(0,255,174,.08)}
+table.meta-t td.hcell.low .fhtag{border-color:rgba(255,43,94,.6);background:rgba(255,43,94,.09)}
+table.meta-t td.hcell.adj .fhtag{border-color:rgba(180,108,255,.65);background:rgba(180,108,255,.1)}
+@media(max-width:700px){ table.meta-t td.hcell .fhtag{font-size:11px;padding:2px 4px} }
 /* grade de dias / barras */
 .daycell{border-radius:6px}
 .daycell.has{border-color:rgba(0,240,255,.3);box-shadow:inset 0 0 0 1px rgba(0,240,255,.14)}
@@ -3432,7 +3438,7 @@ function metaTable(chave,md,horas){
           + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(_nomeCurtoC(func))}" data-full="${esc(func)}" title="${esc(func)}" placeholder="quem fez?" onfocus="_fhFoco(this)" onblur="_fhSai(this)" oninput="_fhAjusta1(this)" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
           + njTag + jusBtn + `</td>`;
       } else {
-        h+=`<td class="hcell ${cls}${cafe?' cafe-td':''}${jus!==null?' just-td':''}"${jusTit||cafeTit}${jus!==null?` onclick="abrirJust('${chave}','${r}','${campo}')"`:''} style="font-weight:600;color:${pv.adj?'var(--just)':(raw===''?'var(--faint)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)'))}">${raw===''?'·':esc(String(pv.num))}${raw!==""&&func?`<div class="fhtag">${esc(func)}</div>`:""}${njTag}${jusBtn}</td>`;
+        h+=`<td class="hcell ${cls}${cafe?' cafe-td':''}${jus!==null?' just-td':''}"${jusTit||cafeTit}${jus!==null?` onclick="abrirJust('${chave}','${r}','${campo}')"`:''} style="font-weight:600;color:${pv.adj?'var(--just)':(raw===''?'var(--faint)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)'))}">${raw===''?'·':esc(String(pv.num))}${raw!==""&&func?`<div class="fhtag" title="${esc(func)}">${esc(_nomeCurtoC(func))}</div>`:""}${njTag}${jusBtn}</td>`;
       }
     });
     h+=`<td class="tot">${linTot.toLocaleString("pt-BR")}</td></tr>`;

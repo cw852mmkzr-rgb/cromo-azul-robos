@@ -435,6 +435,9 @@ table.meta-t .just-b:hover{opacity:1;filter:none}
 table.meta-t td.just-td{cursor:pointer}
 table.meta-t td.hcell>input:first-child{display:block;margin:0 auto}
 table.meta-t input.fhinp{display:block;width:104px;margin:6px auto 0;padding:5px 7px;text-align:left;border-radius:6px;border:1px dashed rgba(0,240,255,.35);background:rgba(0,240,255,.05);color:var(--nc);font-size:11px;font-family:'Share Tech Mono',monospace;outline:none}
+/* 15/12/2026: nome de quem fez maior e mais grosso, para ler de longe (igual ao Tremps) */
+table.meta-t input.fhinp{width:112px;padding:5px 6px;text-align:center;font-family:'Space Grotesk',Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;text-overflow:ellipsis}
+table.meta-t input.fhinp::placeholder{text-transform:none;font-weight:500;font-size:11.5px}
 table.meta-t input.fhinp[hidden]{display:none}
 table.meta-t input.fhinp::placeholder{color:var(--faint);opacity:.7}
 table.meta-t input.fhinp.has{border-style:solid;border-color:rgba(0,240,255,.5);box-shadow:0 0 8px -3px var(--nc)}
@@ -1557,7 +1560,7 @@ body.ap-on #app{zoom:1}
   table.meta-t input.minp{width:42px}
   table.meta-t input.cinp{width:62px}
   table.meta-t input.pinp{width:40px}
-  table.meta-t input.fhinp{width:72px}
+  table.meta-t input.fhinp{width:72px;font-size:11px!important;padding:5px 4px;font-family:'Share Tech Mono',monospace;font-weight:400;letter-spacing:0;text-align:left}   /* celular: igual era antes */
   .mtable td.robocell{padding:4px 3px}
 }
 .is-tv .dash-cast-btn{display:none}             /* na própria TV não faz sentido transmitir */
@@ -2575,7 +2578,7 @@ function renderMain(){
   const p=PAINEIS.find(x=>x.id===nav.id)||PAINEIS[0];
   if(p.id==="painel") box.innerHTML=viewPainel();
   else if(p.id==="mensal") box.innerHTML=viewMensal();
-  else if(p.id==="meta"){ box.innerHTML=viewMeta(); _metaEncaixa(); }
+  else if(p.id==="meta"){ box.innerHTML=viewMeta(); _fhAjusta(); _metaEncaixa(); }
   else if(p.id==="relmes") box.innerHTML=viewRelMensal();
   else if(p.id==="anual") box.innerHTML=viewRelAnual();
   else if(p.id==="ppeca") box.innerHTML=viewProducaoPeca();
@@ -3332,6 +3335,18 @@ function setCod(chave,robo,v){ if(!isHost||_travaGestor(chave,'cod')){ _mainSig=
 }
 // Meta Diária: na TV e no computador (sem toque) a tabela encolhe para caber inteira na largura,
 // porque rolar pro lado com controle remoto é ruim. No celular continua rolando, com a coluna do robô fixa.
+// 15/12/2026: o nome de "quem fez?" é grande (13px); se não couber no campo, a letra encolhe só o
+// necessário (até 9.5px) para o nome aparecer inteiro em vez de cortar com "…"
+function _fhAjusta1(i){
+  if(!i) return; i.style.fontSize = '';
+  if(window.matchMedia && matchMedia('(max-width:700px)').matches) return;   // celular: campo estreito, fica como era
+  if(!i.value || !i.clientWidth || i.scrollWidth <= i.clientWidth) return;
+  let fs = parseFloat(getComputedStyle(i).fontSize) || 13;
+  while(i.scrollWidth > i.clientWidth && fs > 9.5){ fs = Math.max(9.5, fs - 0.5); i.style.fontSize = fs + 'px'; }
+}
+function _fhAjusta(){ document.querySelectorAll('table.meta-t input.fhinp').forEach(_fhAjusta1); }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(document.querySelector('table.meta-t')) _fhAjusta(); });
+let _fhRz = 0; window.addEventListener('resize', () => { clearTimeout(_fhRz); _fhRz = setTimeout(() => { if(document.querySelector('table.meta-t')) _fhAjusta(); }, 150); });   // mede de novo quando a fonte terminar de carregar
 function _metaEncaixa(){
   if((navigator.maxTouchPoints||0) > 0) return;
   document.querySelectorAll('#main .mtable-wrap').forEach(w=>{
@@ -3401,7 +3416,7 @@ function metaTable(chave,md,horas){
       const jusBtn = jus!==null ? `<button type="button" class="just-b${jus?' has':''}" aria-label="Motivo da parada"${jusTit} onclick="event.stopPropagation();abrirJust('${chave}','${r}','${campo}')">💬</button>` : "";
       if(podeEditarMeta(chave,campo)){
         h+=`<td class="hcell${cafe?' cafe-td':''}"${jusTit||cafeTit}><input class="${cls}" value="${esc(raw)}"${jusTit} oninput="onMetaInput(this)" onchange="setMeta('${chave}','${r}','${campo}',this.value,this)">`
-          + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(func)}" placeholder="quem fez?" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
+          + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(func)}" placeholder="quem fez?" oninput="_fhAjusta1(this)" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
           + njTag + jusBtn + `</td>`;
       } else {
         h+=`<td class="hcell ${cls}${cafe?' cafe-td':''}${jus!==null?' just-td':''}"${jusTit||cafeTit}${jus!==null?` onclick="abrirJust('${chave}','${r}','${campo}')"`:''} style="font-weight:600;color:${pv.adj?'var(--just)':(raw===''?'var(--faint)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)'))}">${raw===''?'·':esc(String(pv.num))}${raw!==""&&func?`<div class="fhtag">${esc(func)}</div>`:""}${njTag}${jusBtn}</td>`;

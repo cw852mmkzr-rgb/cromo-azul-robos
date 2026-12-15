@@ -436,7 +436,8 @@ table.meta-t td.just-td{cursor:pointer}
 table.meta-t td.hcell>input:first-child{display:block;margin:0 auto}
 table.meta-t input.fhinp{display:block;width:104px;margin:6px auto 0;padding:5px 7px;text-align:left;border-radius:6px;border:1px dashed rgba(0,240,255,.35);background:rgba(0,240,255,.05);color:var(--nc);font-size:11px;font-family:'Share Tech Mono',monospace;outline:none}
 /* 15/12/2026: nome de quem fez maior e mais grosso, para ler de longe (igual ao Tremps) */
-table.meta-t input.fhinp{width:112px;padding:5px 6px;text-align:center;font-family:'Space Grotesk',Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;text-overflow:ellipsis}
+@media(min-width:701px){ table.meta-t td.hcell,table.meta-t thead th{padding-left:3px;padding-right:3px} }   /* menos vazio em volta da hora = a tabela encolhe menos para caber */
+table.meta-t input.fhinp{width:104px;padding:5px 3px;text-align:center;font-family:'Space Grotesk',Arial,sans-serif;font-size:15px;font-weight:700;letter-spacing:0;text-transform:uppercase;text-overflow:ellipsis}
 table.meta-t input.fhinp::placeholder{text-transform:none;font-weight:500;font-size:11.5px}
 table.meta-t input.fhinp[hidden]{display:none}
 table.meta-t input.fhinp::placeholder{color:var(--faint);opacity:.7}
@@ -1560,7 +1561,7 @@ body.ap-on #app{zoom:1}
   table.meta-t input.minp{width:42px}
   table.meta-t input.cinp{width:62px}
   table.meta-t input.pinp{width:40px}
-  table.meta-t input.fhinp{width:72px;font-size:11px!important;padding:5px 4px;font-family:'Share Tech Mono',monospace;font-weight:400;letter-spacing:0;text-align:left}   /* celular: igual era antes */
+  table.meta-t input.fhinp{width:76px;font-size:11px!important;padding:5px 2px;font-family:'Share Tech Mono',monospace;font-weight:400;letter-spacing:0;text-align:left}   /* celular: igual era antes */
   .mtable td.robocell{padding:4px 3px}
 }
 .is-tv .dash-cast-btn{display:none}             /* na própria TV não faz sentido transmitir */
@@ -3342,10 +3343,22 @@ function _fhAjusta1(i){
   if(window.matchMedia && matchMedia('(max-width:700px)').matches) return;   // celular: campo estreito, fica como era
   if(!i.value || !i.clientWidth || i.scrollWidth <= i.clientWidth) return;
   let fs = parseFloat(getComputedStyle(i).fontSize) || 13;
-  while(i.scrollWidth > i.clientWidth && fs > 9.5){ fs = Math.max(9.5, fs - 0.5); i.style.fontSize = fs + 'px'; }
+  while(i.scrollWidth > i.clientWidth && fs > 10.5){ fs = Math.max(10.5, fs - 0.5); i.style.fontSize = fs + 'px'; }
 }
+// 15/12/2026: na tabela o nome aparece abreviado (HELIANE SOARES → HELIANE S.; várias pessoas → só o 1º nome);
+// ao clicar para editar volta o nome inteiro, e ao sair abrevia de novo. O banco guarda sempre o nome inteiro.
+function _nomeCurtoC(txt){
+  const pes = String(txt||'').split(',').map(x => x.trim()).filter(Boolean);
+  if(pes.length > 1) return pes.map(x => x.split(/[ ]+/)[0]).join(', ');
+  const n = pes[0] || '', p = n.split(/[ ]+/).filter(Boolean);
+  if(p.length < 2 || n.length <= 10) return n;
+  return p[0] + ' ' + p.slice(1).filter(w => w.length > 2 || p.length === 2).map(w => w[0].toUpperCase() + '.').join(' ');
+}
+function _fhFoco(i){ if(i.dataset.full != null && i.value !== i.dataset.full){ i.value = i.dataset.full; i.style.fontSize = ''; } }
+function _fhSai(i){ const v = String(i.value||'').trim(); i.dataset.full = v; i.title = v; i.value = _nomeCurtoC(v); _fhAjusta1(i); }
 function _fhAjusta(){ document.querySelectorAll('table.meta-t input.fhinp').forEach(_fhAjusta1); }
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(document.querySelector('table.meta-t')) _fhAjusta(); });
+if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if(document.querySelector('table.meta-t')) _fhAjusta(); });   // a fonte do nome só baixa quando a tabela aparece
 let _fhRz = 0; window.addEventListener('resize', () => { clearTimeout(_fhRz); _fhRz = setTimeout(() => { if(document.querySelector('table.meta-t')) _fhAjusta(); }, 150); });   // mede de novo quando a fonte terminar de carregar
 function _metaEncaixa(){
   if((navigator.maxTouchPoints||0) > 0) return;
@@ -3416,7 +3429,7 @@ function metaTable(chave,md,horas){
       const jusBtn = jus!==null ? `<button type="button" class="just-b${jus?' has':''}" aria-label="Motivo da parada"${jusTit} onclick="event.stopPropagation();abrirJust('${chave}','${r}','${campo}')">💬</button>` : "";
       if(podeEditarMeta(chave,campo)){
         h+=`<td class="hcell${cafe?' cafe-td':''}"${jusTit||cafeTit}><input class="${cls}" value="${esc(raw)}"${jusTit} oninput="onMetaInput(this)" onchange="setMeta('${chave}','${r}','${campo}',this.value,this)">`
-          + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(func)}" placeholder="quem fez?" oninput="_fhAjusta1(this)" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
+          + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(_nomeCurtoC(func))}" data-full="${esc(func)}" title="${esc(func)}" placeholder="quem fez?" onfocus="_fhFoco(this)" onblur="_fhSai(this)" oninput="_fhAjusta1(this)" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
           + njTag + jusBtn + `</td>`;
       } else {
         h+=`<td class="hcell ${cls}${cafe?' cafe-td':''}${jus!==null?' just-td':''}"${jusTit||cafeTit}${jus!==null?` onclick="abrirJust('${chave}','${r}','${campo}')"`:''} style="font-weight:600;color:${pv.adj?'var(--just)':(raw===''?'var(--faint)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)'))}">${raw===''?'·':esc(String(pv.num))}${raw!==""&&func?`<div class="fhtag">${esc(func)}</div>`:""}${njTag}${jusBtn}</td>`;

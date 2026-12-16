@@ -844,19 +844,18 @@ body.dash-tv .dash-static.on{animation:ruidoTV .3s steps(6)}
 table.meta-t th.cafe{color:var(--ny);background:rgba(249,248,113,.10);border-bottom:2px solid rgba(249,248,113,.5)}
 table.meta-t td.cafe-td{background:rgba(249,248,113,.06)}
 /* Legenda das cores da Meta Diária */
-.mleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;padding:12px 14px!important;margin-top:12px}
+.mleg{display:flex;flex-wrap:wrap;gap:10px;padding:12px 14px!important;margin-top:12px}
 .mfds{margin-top:12px;padding:13px 16px!important;border-color:rgba(249,248,113,.45)!important;background:rgba(249,248,113,.06)!important;font-size:15px;color:var(--txt)}
 .mfds b{color:var(--ny);font-family:'Orbitron',sans-serif;letter-spacing:.04em}
 .mfds span{color:var(--mut);font-size:13.5px;margin-left:4px}
-.mleg-k{grid-column:1/-1;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-.mleg-i{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 12px 7px 7px;border-radius:10px;border:1px solid var(--c);background:var(--bg);box-shadow:0 0 14px -8px var(--c)}
+.mleg-k{flex:0 0 100%;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.mleg-i{flex:1 1 165px;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-width:0;padding:7px 12px 7px 7px;border-radius:10px;border:1px solid var(--c);background:var(--bg);box-shadow:0 0 14px -8px var(--c)}
 .mleg-sw{flex:none;min-width:44px;height:34px;padding:0 6px;box-sizing:border-box;border-radius:7px;display:grid;place-items:center;font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;color:var(--c);border:1.5px solid var(--c);background:rgba(5,6,13,.7);text-shadow:0 0 8px var(--c)}
 .mleg-t{display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .mleg-t b{font-size:13.5px;font-weight:700;color:var(--c)}
 .mleg-t small{font-size:11px;color:var(--mut)}
-@media(max-width:520px){.mleg{grid-template-columns:1fr 1fr;gap:8px;padding:10px!important}.mleg-i{padding:6px 8px 6px 6px;gap:7px}.mleg-t b{font-size:12px}.mleg-t small{font-size:10px}.mleg-sw{min-width:36px;height:30px;font-size:13px}}
+@media(max-width:520px){.mleg{gap:8px;padding:10px!important}.mleg-i{flex-basis:calc(50% - 8px);padding:6px 8px 6px 6px;gap:7px}.mleg-t b{font-size:12px}.mleg-t small{font-size:10px}.mleg-sw{min-width:36px;height:30px;font-size:13px}}
 table.mtable input.cafe{color:var(--ny);border-color:rgba(249,248,113,.35)}
-.dash-hc.cafe{background:rgba(249,248,113,.10);border-color:rgba(249,248,113,.5)}
 
 /* ===== Faixa de status na célula do robô (Meta Diária) ===== */
 .mtable td.robocell{padding:5px 6px;vertical-align:middle}
@@ -922,7 +921,6 @@ table.mtable input.cafe{color:var(--ny);border-color:rgba(249,248,113,.35)}
 .ppd-hbar{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:40px}
 .ppd-hbar-v{font-family:'Orbitron',sans-serif;font-size:10.5px;color:var(--nc);height:14px}
 .ppd-hbar-fill{width:22px;background:linear-gradient(180deg,var(--ok),#0a7d5a);border-radius:2px 2px 0 0;min-height:2px;box-shadow:0 0 6px rgba(0,255,174,.4)}
-.ppd-hbar-fill.cafe{background:linear-gradient(180deg,var(--ny),#997a20);box-shadow:0 0 6px rgba(249,248,113,.5)}
 .ppd-hbar-h{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--mut);letter-spacing:.04em}
 .ppd-rob-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .ppd-rob-card{padding:12px 14px;border:1px solid var(--glass-bd2);border-radius:4px;background:rgba(255,255,255,.03)}
@@ -2073,10 +2071,13 @@ const HORAS_TODAS = [...HORAS_DIA_TODAS, ...HORAS_NOITE];
 function ehSabadoChave(ch){ const p=String(ch||'').split('_').map(Number); return p.length===3 && !p.some(isNaN) && new Date(p[0],p[1],p[2]).getDay()===6; }
 function horasDiaPara(ch){ return ehSabadoChave(ch) ? HORAS_DIA_TODAS : HORAS_DIA; }
 function campoH(h){ return 'h'+h.replace(':',''); }
-const HORAS_CAFE = ["09:00"]; // horários com meta reduzida (parada de café)
-const CAFE_PARADA_MIN = 25;   // minutos de parada na hora do café (produz só 60-25=35 min)
-function ehCafe(h){ return HORAS_CAFE.includes(h); }
-function ehCafeCampo(campo){ return HORAS_CAFE.some(h=>campoH(h)===campo); }
+// Parada do café às 09:00 (meta reduzida): ACABOU em 15/12/2026 com a escala 5x2 — 09:00 virou hora normal, meta cheia.
+// Os dias anteriores continuam com a regra antiga, para não mudar relatório já fechado.
+const HORAS_CAFE = ["09:00"];
+const CAFE_PARADA_MIN = 25;   // minutos de parada na hora do café (produzia só 60-25=35 min)
+const CAFE_FIM = 20261215;    // primeiro dia SEM café (aaaammdd)
+function diaTemCafe(ch){ const p=String(ch||'').split('_').map(Number); return p.length===3 && !p.some(isNaN) && (p[0]*10000+(p[1]+1)*100+p[2])<CAFE_FIM; }
+function ehCafe(h,ch){ return HORAS_CAFE.includes(h) && diaTemCafe(ch); }
 // meta efetiva da hora: na parada do café a meta cai proporcional ao tempo produtivo
 // Turno da noite: o contador só zera no fim, então ninguém lança 18:00/20:00/21:00 e tudo vai às 22:00.
 // Com essas horas vazias, a 22:00 vale as 4 horas do turno: meta ×4, conta como 4 horas
@@ -2089,10 +2090,11 @@ function horasDaCelula(h,rd){ return (h===HORA_FECHA_NOITE && noiteJunta(rd)) ? 
 // Hora com # (ajuste ou outro motivo) fica FORA da conta de metas (10/11/2026): meta 0 → não conta como batida
 // nem como não batida. As peças continuam somando normalmente nos totais.
 function horaAjuste(rd,h){ return !!rd && !!h && parseCelVal(rd[campoH(h)]||'').adj; }
-function metaHora(meta,h,rd){ meta=parseInt(meta)||0; if(meta<=0) return 0;
+// ch = chave do dia (ano_mes_dia): só serve para saber se aquele dia ainda tinha o café
+function metaHora(meta,h,rd,ch){ meta=parseInt(meta)||0; if(meta<=0) return 0;
   if(horaAjuste(rd,h)) return 0;
   if(HORAS_NOITE.includes(h) && noiteJunta(rd)) return h===HORA_FECHA_NOITE ? meta*HORAS_NOITE_JUNTA : 0;
-  return ehCafe(h) ? Math.max(1,Math.round(meta*(60-CAFE_PARADA_MIN)/60)) : meta; }
+  return ehCafe(h,ch) ? Math.max(1,Math.round(meta*(60-CAFE_PARADA_MIN)/60)) : meta; }
 // Meta/hora de um robô num dia: vale SO a meta lançada naquele dia.
 // Dia sem meta = sem meta (0): o dashboard mostra "—" e a célula não ganha cor.
 // Sábado e domingo (10/11/2026): só as PEÇAS contam — sem meta e fora de toda média e de melhor/menor dia.
@@ -2111,17 +2113,14 @@ function metaRoboEm(robo, chaveDia){
 }
 // Meta/hora "de agora" (dia de hoje) — para telas que não olham um dia específico.
 function metaRoboHoje(robo){ const h=new Date(); return metaRoboEm(robo, chaveData(h.getFullYear(),h.getMonth(),h.getDate())); }
-function metaHoraCampo(meta,campo,rd){ const h=HORAS_TODAS.find(x=>campoH(x)===campo); return metaHora(meta,h||'',rd); }
-// peças descontadas da meta do dia de um robô por causa da(s) parada(s) do café
-// meta do DIA de um robô (10/11/2026): as horas do turno dia (café reduzido) + as horas da noite que trabalharam
+function metaHoraCampo(meta,campo,rd,ch){ const h=HORAS_TODAS.find(x=>campoH(x)===campo); return metaHora(meta,h||'',rd,ch); }
+// meta do DIA de um robô (10/11/2026): as horas do turno dia (até 14/12/2026 com o café reduzido) + as horas da noite que trabalharam
 // (22:00 sozinha = a noite junta = 4 metas). O # não tira meta aqui: o dia continua esperado.
-function metaDiaRobo(meta, rd){ meta=parseInt(meta)||0; if(meta<=0) return 0;
+function metaDiaRobo(meta, rd, ch){ meta=parseInt(meta)||0; if(meta<=0) return 0;
   const L={}; Object.keys(rd||{}).forEach(c=>{ const v=rd[c]; L[c]=(typeof v==='string')?v.replace('#',''):v; });
-  return HORAS_DIA.reduce((s,h)=>s+metaHora(meta,h,L),0)
-       + (parseCelVal(L[campoH(HORA_SABADO)]||'').num>0 ? metaHora(meta,HORA_SABADO,L) : 0)
-       + HORAS_NOITE.reduce((s,h)=>s+(parseCelVal(L[campoH(h)]||'').num>0?metaHora(meta,h,L):0),0); }
-function cafeDescontoRobo(meta){ meta=parseInt(meta)||0; if(meta<=0) return 0; return HORAS_CAFE.reduce((s,h)=>s+(meta-metaHora(meta,h)),0); }
-const DASH_CAFE = "#ffcf5c";
+  return HORAS_DIA.reduce((s,h)=>s+metaHora(meta,h,L,ch),0)
+       + (parseCelVal(L[campoH(HORA_SABADO)]||'').num>0 ? metaHora(meta,HORA_SABADO,L,ch) : 0)
+       + HORAS_NOITE.reduce((s,h)=>s+(parseCelVal(L[campoH(h)]||'').num>0?metaHora(meta,h,L,ch):0),0); }
 
 function parseCelVal(raw){ const s=String(raw||'').trim(); if(!s) return {num:0,adj:false}; const adj=s.endsWith('#'); return {num:parseInt(s.replace('#',''))||0, adj}; }
 
@@ -2799,7 +2798,7 @@ function renderHistoricoRobo(k){
     const tNoi=HORAS_NOITE.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]||'').num,0);
     const total=tDia+tNoi;
     if(total===0) return;
-    registros.push({chave,ano:p[0],mes:p[1],dia:p[2],cod:rd.cod||'—',totalDia:tDia,totalNoite:tNoi,totalGeral:total,metaDia:metaDiaRobo(metaRoboEm(k,chave),rd)});
+    registros.push({chave,ano:p[0],mes:p[1],dia:p[2],cod:rd.cod||'—',totalDia:tDia,totalNoite:tNoi,totalGeral:total,metaDia:metaDiaRobo(metaRoboEm(k,chave),rd,chave)});
   });
   if(!registros.length){
     return `<div class="card glass" id="histRobo"><h3><svg viewBox="0 0 24 24">${IC.anual}</svg>Histórico de Produção — Robô ${esc(k)}</h3>
@@ -3114,8 +3113,8 @@ function viewPainel(){
   const doDia=(a,m,d)=>{
     const ch=chaveData(a,m,d), md=prod().metas_dias[ch]||{};
     const horas=HORAS.map(h=>({h, t:ROBOS.reduce((s,r)=>s+parseCelVal((md[String(r)]||{})[campoH(h)]).num,0),
-      meta:ROBOS.reduce((s,r)=>s+metaHora(metaRoboEm(r,ch),h,md[String(r)]),0)}));
-    const meta=ROBOS.reduce((s,r)=>s+metaDiaRobo(metaRoboEm(r,ch), md[String(r)]),0);
+      meta:ROBOS.reduce((s,r)=>s+metaHora(metaRoboEm(r,ch),h,md[String(r)],ch),0)}));
+    const meta=ROBOS.reduce((s,r)=>s+metaDiaRobo(metaRoboEm(r,ch), md[String(r)], ch),0);
     return {horas, total:horas.reduce((s,x)=>s+x.t,0), meta};
   };
   const hj=doDia(A,M,D);
@@ -3150,7 +3149,7 @@ function viewPainel(){
         const o=res[nome]||(res[nome]={nome,pecas:0,horas:0,ok:0,hMeta:0,metaSoma:0,pecasM:0,robos:new Set()});
         const n=horasDaCelula(hr,rd);
         o.pecas+=val; o.horas+=n; o.robos.add(rk);
-        const mh=metaHora(meta,hr,rd); if(mh>0){ o.hMeta+=n; o.metaSoma+=mh; o.pecasM+=val; if(val>=mh) o.ok+=n; }
+        const mh=metaHora(meta,hr,rd,ch); if(mh>0){ o.hMeta+=n; o.metaSoma+=mh; o.pecasM+=val; if(val>=mh) o.ok+=n; }
         else if(meta>0 && horaAjuste(rd,hr)) o.just=(o.just||0)+n; // # = parada justificada (fora da conta, mas aparece)
       }); });
     // mínimo de horas para disputar o topo (10/11/2026): quem fez só 1 hora não passa na frente de quem fez o dia todo.
@@ -3292,7 +3291,7 @@ function viewMeta(){
     + _leg('#00ffae','rgba(0,255,174,.10)','90','Verde — bateu a meta','produziu a meta da hora ou mais')
     + _leg('#ff2b5e','rgba(255,43,94,.10)','62','Vermelho — não bateu','ficou abaixo da meta da hora')
     + _leg('#b46cff','rgba(180,108,255,.12)','40#','Roxo — parada justificada',isHost?'ajuste ou outro motivo · digite # no fim · fica fora da conta de metas':'ajuste ou outro motivo · fica fora da conta de metas')
-    + _leg('#f9f871','rgba(249,248,113,.12)','☕','Amarelo — café',`09:00 com meta menor (parada de ${CAFE_PARADA_MIN} min)`)
+    + (diaTemCafe(chaveData(selAno,selMes,selDia))?_leg('#f9f871','rgba(249,248,113,.12)','☕','Amarelo — café',`09:00 com meta menor (parada de ${CAFE_PARADA_MIN} min)`):'')
     + `</div>`;
   if(!isHost) head+=`<div class="legend" style="padding-left:6px">Somente leitura — entre como HOST para apontar produção.</div>`;
   else if(isGerente && _gestorDiaLiberado(chave)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔓 Liberado só hoje: o Gestor pode alterar este dia inteiro até a meia-noite.</div>`;
@@ -3403,7 +3402,7 @@ function metaTable(chave,md,horas){
   // cabeçalho: ROBÔ | META | CÓD | PTS | horas... | TOTAL   (robôs nas linhas — igual ao Células)
   let h=`<div class="mtable-wrap"><table class="mtable meta-t${PTS_VISIVEL?'':' sem-pts'}"><thead><tr>`
     + `<th class="rlab">Robô</th><th class="cmeta">Meta</th><th class="ccod">Cód</th><th class="cpts">Pts</th>`
-    + horas.map(hr=>`<th class="hora${ehCafe(hr)?" cafe":""}">${hr}${ehCafe(hr)?" ☕":""}</th>`).join("")
+    + horas.map(hr=>`<th class="hora${ehCafe(hr,chave)?" cafe":""}">${hr}${ehCafe(hr,chave)?" ☕":""}</th>`).join("")
     + `<th>Total</th></tr></thead><tbody>`;
   ROBOS.forEach(r=>{ const rd=md[String(r)]||{};
     const metaPadrao=parseInt(rb[String(r)]&&rb[String(r)].meta_hora)||0;
@@ -3423,7 +3422,7 @@ function metaTable(chave,md,horas){
                : `<td class="cpts" style="color:var(--ny)">${pts!==''?esc(String(pts)):'—'}</td>`;
     // horas — quando a hora tem valor, mostra também o seletor de funcionário
     horas.forEach(hr=>{ const campo=campoH(hr); const raw=rd[campo]||""; const pv=parseCelVal(raw); linTot+=pv.num;
-      const cafe=ehCafe(hr); const func=rd["func_"+campo]||""; const metaEf=metaHora(meta,hr,rd);
+      const cafe=ehCafe(hr,chave); const func=rd["func_"+campo]||""; const metaEf=metaHora(meta,hr,rd,chave);
       let cls=""; if(raw!==""){ cls= pv.adj?"adj":(metaEf>0?(pv.num>=metaEf?"ok":"low"):""); }
       const nJ=horasDaCelula(hr,rd);
       const cafeTit = (cafe&&metaEf>0) ? ` title="☕ Meta reduzida do café: ${metaEf} peças (parada de ${CAFE_PARADA_MIN} min)"`
@@ -3468,7 +3467,7 @@ function setMeta(chave,robo,campo,v,el){
     }
   }
   if(v==="") delete rd[campo]; else rd[campo]=v;
-  if(el){ const meta=metaHoraCampo(ehFdsChave(chave)?0:rd.meta, campo, rd), pv=parseCelVal(v);
+  if(el){ const meta=metaHoraCampo(ehFdsChave(chave)?0:rd.meta, campo, rd, chave), pv=parseCelVal(v);
     el.className = v===''?'':(pv.adj?'adj':(meta>0?(pv.num>=meta?'ok':'low'):''));
     // a caixa do nome acompanha a cor da hora (verde / vermelho / roxo)
     const fh=el.parentElement&&el.parentElement.querySelector('.fhinp');
@@ -3651,14 +3650,14 @@ function viewRelMensal(){
     diasComDados.forEach(d=>{
       const r=diasDoMes[d].robos[robo]||{}, rd=r.dia||{};
       // cada dia vale pela meta que estava valendo NELE
-      const metaDoDia=metaRoboEm(robo, chaveData(anoSel,mesIdx,d));
+      const chD=chaveData(anoSel,mesIdx,d), metaDoDia=metaRoboEm(robo, chD);
       if(!(r.total>0)) return;
       totalProd+=r.total; diasAtivo++;
       if(metaDoDia<=0) return;
-      // meta das horas trabalhadas (10/11/2026): café reduzido, 22:00 com a noite junta = 4 metas, # fora da conta
+      // meta das horas trabalhadas (10/11/2026): café reduzido até 14/12/2026, 22:00 com a noite junta = 4 metas, # fora da conta
       let mDia=0, pDia=0;
       HORAS_TODAS.forEach(h=>{ const v=parseCelVal(rd[campoH(h)]||'').num; if(v<=0) return;
-        const me=metaHora(metaDoDia,h,rd); if(me<=0) return; mDia+=me; pDia+=v; });
+        const me=metaHora(metaDoDia,h,rd,chD); if(me<=0) return; mDia+=me; pDia+=v; });
       if(mDia<=0) return;
       metaAcum+=mDia; prodMeta+=pDia; diasComMeta++; somaMetaH+=metaDoDia;
       if(pDia>=mDia) diasBateu++;
@@ -3833,9 +3832,9 @@ function viewRelMensal(){
       const rd=diasDoMes[d].robos[robo]?.dia||{};
       if(rd.cod && rd.cod!=='—') cod=rd.cod;
       // cada dia vale pela meta daquele dia
-      const meta=metaRoboEm(robo, chaveData(anoSel,mesIdx,d));
+      const chD=chaveData(anoSel,mesIdx,d), meta=metaRoboEm(robo, chD);
       if(meta<=0) return;
-      HORAS.forEach(h=>{ const v=parseCelVal(rd[campoH(h)]||'').num; if(v<=0) return; const metaEf=metaHora(meta,h,rd);
+      HORAS.forEach(h=>{ const v=parseCelVal(rd[campoH(h)]||'').num; if(v<=0) return; const metaEf=metaHora(meta,h,rd,chD);
         if(metaEf<=0){ if(horaAjuste(rd,h)) justif+=horasDaCelula(h,rd); return; } // # = parada justificada
         const n=horasDaCelula(h,rd); if(v>=metaEf) atingiu+=n; else naoAtingiu+=n;
       });
@@ -4150,7 +4149,7 @@ function _ppmRenderLista(){
       sparkBars=vals.map((v,i)=>`<div title="${MESES[i]}: ${v.toLocaleString('pt-BR')}" style="width:12px;height:${v>0?Math.max(Math.round(v/mx*22),3):1}px;background:${v>0?'var(--blue)':'#1a2540'};border-radius:2px;flex-shrink:0"></div>`).join('');
     } else if(per.gran==='hora'){
       const mx=Math.max(...HORAS.map(h=>d.porHora[h]||0),1); sparkLabel='Horas do dia';
-      sparkBars=HORAS.filter(h=>h!==HORA_SABADO||d.porHora[h]).map(h=>{ const v=d.porHora[h]||0; const cafe=ehCafe(h); return `<div title="${h}: ${v.toLocaleString('pt-BR')}${cafe?' (café)':''}" style="width:8px;height:${v>0?Math.max(Math.round(v/mx*22),3):1}px;background:${v>0?(cafe?'var(--ny)':'var(--ok)'):'#1a2540'};border-radius:2px;flex-shrink:0"></div>`; }).join('');
+      sparkBars=HORAS.filter(h=>h!==HORA_SABADO||d.porHora[h]).map(h=>{ const v=d.porHora[h]||0; return `<div title="${h}: ${v.toLocaleString('pt-BR')}" style="width:8px;height:${v>0?Math.max(Math.round(v/mx*22),3):1}px;background:${v>0?'var(--ok)':'#1a2540'};border-radius:2px;flex-shrink:0"></div>`; }).join('');
     } else {
       const dias=[]; for(let t=per.iniMs;t<=per.fimMs;t+=_ppDIAMS){ const dt=new Date(t); dias.push(dt.getFullYear()+'_'+dt.getMonth()+'_'+dt.getDate()); }
       const mx=Math.max(...dias.map(k=>d.porDia[k]||0),1); sparkLabel=per.modo==='semana'?'Dias da semana':'Dias do período';
@@ -4232,8 +4231,8 @@ function _ppmAbrirDetalhe(cod, roboSel){
   ].filter(Boolean).join('');
   const HORAS=HORAS_TODAS;
   const mxH=Math.max(...HORAS.map(h=>d.porHora[h]||0),1);
-  const hbars=HORAS.filter(h=>h!==HORA_SABADO||d.porHora[h]).map(h=>{ const v=d.porHora[h]||0; const cafe=ehCafe(h);
-    return `<div class="ppd-hbar"><div class="ppd-hbar-v">${v>0?v.toLocaleString('pt-BR'):''}</div><div class="ppd-hbar-fill${cafe?' cafe':''}" style="height:${v>0?Math.max(Math.round(v/mxH*54),3):2}px"></div><div class="ppd-hbar-h">${h}${cafe?' ☕':''}${h===HORA_FECHA_NOITE&&temNoiteJunta?' *':''}</div></div>`;
+  const hbars=HORAS.filter(h=>h!==HORA_SABADO||d.porHora[h]).map(h=>{ const v=d.porHora[h]||0;
+    return `<div class="ppd-hbar"><div class="ppd-hbar-v">${v>0?v.toLocaleString('pt-BR'):''}</div><div class="ppd-hbar-fill" style="height:${v>0?Math.max(Math.round(v/mxH*54),3):2}px"></div><div class="ppd-hbar-h">${h}${h===HORA_FECHA_NOITE&&temNoiteJunta?' *':''}</div></div>`;
   }).join('') + '';
   const notaNoite = (temNoiteJunta ? `<div class="ppd-nota">* 22:00 junta as 4 horas da noite (18h, 20h, 21h e 22h): a barra mostra as peças das 4 horas e nas médias ela conta como 4 horas.</div>` : '')
     + (temFds ? `<div class="ppd-nota">Sábado e domingo: as peças entram no total e no gráfico, mas ficam fora das médias, da meta e do melhor/menor dia.</div>` : '');
@@ -4457,7 +4456,7 @@ function desempenhoFunc(ano,mes){
         o.pecas+=val; o.horas+=n; o.dias.add(chave); o.robos.add(rk);
         // média/hora e melhor dia: só dia útil (sábado/domingo só somam as peças)
         if(!ehFdsChave(chave)){ o.pecasU+=val; o.horasU+=n; o.diaPecas[chave]=(o.diaPecas[chave]||0)+val; }
-        const metaEf=metaHora(meta,hr,rd);
+        const metaEf=metaHora(meta,hr,rd,chave);
         if(metaEf>0){ o.horasMeta+=n; if(val>=metaEf) o.metasOk+=n; }
         else if(meta>0 && horaAjuste(rd,hr)) o.just+=n; // # = parada justificada
       });
@@ -4613,7 +4612,7 @@ function desempenhoFuncDetalhe(nome,ano,mes){
         porRobo[rk].pecas+=val; porRobo[rk].horas+=n;
         if(!porDia[chave]) porDia[chave]={pecas:0,horas:0,metasOk:0,horasMeta:0,just:0,itens:[]};
         porDia[chave].pecas+=val; porDia[chave].horas+=n;
-        const metaEf=metaHora(meta,hr,rd), ehJust=metaEf<=0 && meta>0 && horaAjuste(rd,hr);
+        const metaEf=metaHora(meta,hr,rd,chave), ehJust=metaEf<=0 && meta>0 && horaAjuste(rd,hr);
         if(ehJust){ just+=n; porDia[chave].just+=n; }
         porDia[chave].itens.push({h:hr, robo:rk, val, meta:metaEf, n, fds:!util, just:ehJust, motivo:ehJust?_justTxt(rd,campo):'', motivoPor:(ehJust&&_justObj(rd,campo))?_justAutor(_justObj(rd,campo).por):'', cod:String(rd.cod||'').trim()});
         if(metaEf>0){ horasMeta+=n; porRobo[rk].horasMeta+=n; porDia[chave].horasMeta+=n;
@@ -4731,7 +4730,7 @@ function _funcVerDia(ch,rolar){
   const mx=Math.max(...itens.map(i=>i.val),1), {tx,cor}=_funcCorTx(x);
   const linhas=itens.map(i=>{ const ok=i.meta>0&&i.val>=i.meta, c=i.just?'#b46cff':i.meta>0?(ok?'var(--ok)':'var(--danger)'):'var(--nc)';
     return `<div class="fdet-r">
-      <span class="fdet-h">${i.h}${ehCafe(i.h)?' ☕':''}</span>
+      <span class="fdet-h">${i.h}${ehCafe(i.h,ch)?' ☕':''}</span>
       <span class="fdet-rb">R${esc(i.robo)}${i.cod?` · <em>${esc(i.cod)}</em>`:''}</span>
       <div class="fdet-bar"><i style="width:${Math.max(Math.round(i.val/mx*100),4)}%;background:${c};box-shadow:0 0 6px ${c}"></i></div>
       <span class="fdet-v" style="color:${c}">${i.val.toLocaleString('pt-BR')}</span>
@@ -5993,21 +5992,20 @@ function dashClientePeca(cod, c){
 function dashRenderRobo(k){ const main=document.getElementById("dashMain"); const c=robos()[k]; if(!main||!c) return;
   const rd=dashDados()[k]||{}, hora=dashHoraAtual();
   const meta=metaRoboEm(k, dashChave()), prodH=parseCelVal(rd[campoH(hora)]).num;
-  const cafe=ehCafe(hora); const adjH=horaAjuste(rd,hora); const nJ=horasDaCelula(hora,rd);
+  const chHj=dashChave(), adjH=horaAjuste(rd,hora); const nJ=horasDaCelula(hora,rd);
   // # (parada justificada) fica fora da conta de metas, mas no Dashboard mostra a meta, a eficiência e quanto faltou normalmente
-  const metaEf=adjH?metaHora(meta,hora,{...rd,[campoH(hora)]:String(prodH)}):metaHora(meta,hora,rd);
+  const metaEf=adjH?metaHora(meta,hora,{...rd,[campoH(hora)]:String(prodH)},chHj):metaHora(meta,hora,rd,chHj);
   const pct=metaEf>0?Math.round(prodH/metaEf*100):0, bateu=metaEf>0&&prodH>=metaEf, faltam=metaEf>0?Math.max(metaEf-prodH,0):0;
-  const cor=cafe?DASH_CAFE:adjH?DASH_ADJ:((prodH===0&&(meta===0||metaEf===0))?DASH_NONE:bateu?DASH_OK:DASH_FAIL);
-  const sig=`R|${k}|${hora}|${prodH}|${meta}|${rd.cod||''}|${dashClientePeca(rd.cod||c.codigo_peca, c)}|${_dashIdx}|${_dashSeq.length}|M${dashModelo()}|C${cafe?1:0}|A${adjH?1:0}|${metaEf}`; if(sig===_dashSigMain) return; _dashSigMain=sig;
+  const cor=adjH?DASH_ADJ:((prodH===0&&(meta===0||metaEf===0))?DASH_NONE:bateu?DASH_OK:DASH_FAIL);
+  const sig=`R|${k}|${hora}|${prodH}|${meta}|${rd.cod||''}|${dashClientePeca(rd.cod||c.codigo_peca, c)}|${_dashIdx}|${_dashSeq.length}|M${dashModelo()}|A${adjH?1:0}|${metaEf}`; if(sig===_dashSigMain) return; _dashSigMain=sig;
   const dots=_dashSeq.map((_,i)=>`<i class="${i===_dashIdx?'on':''}"></i>`).join('')+`<i class="g"></i>`;
   main.innerHTML=`<div class="dash-robo" data-modelo="${dashModelo()}" style="--cor:${cor}"><div class="dash-sweep"></div>
     <div class="dash-fit"><div class="dash-robo-svg">${dashRoboSVG(cor)}</div>
     <div class="dash-info">
       <div><div class="dash-rn">ROBÔ ${esc(k)}</div><div class="dash-nome">${esc(c.nome||'')}</div><div class="dash-cod">⚙ ${esc(rd.cod||c.codigo_peca||'—')}</div>${(()=>{ const cli=dashClientePeca(rd.cod||c.codigo_peca, c); return cli?`<div class="dash-cli">CLIENTE: <b>${esc(cli)}</b></div>`:''; })()}</div>
       <div class="dash-box"><div class="dash-prod-h">PRODUÇÃO ${hora}</div><div class="dash-prod-n">${prodH>0?prodH:'—'}</div>
-        ${meta>0&&metaEf>0?`<div class="dash-meta-txt">META${cafe?' (CAFÉ)':''}${nJ>1?' ('+nJ+' HORAS DA NOITE)':''}: <b>${metaEf}</b> ${nJ>1?'PEÇAS':'PEÇAS/HORA'}</div>`:''}
+        ${meta>0&&metaEf>0?`<div class="dash-meta-txt">META${nJ>1?' ('+nJ+' HORAS DA NOITE)':''}: <b>${metaEf}</b> ${nJ>1?'PEÇAS':'PEÇAS/HORA'}</div>`:''}
         ${meta>0&&prodH>0&&!bateu&&faltam>0?`<div class="dash-meta-txt fail">FALTOU ${faltam} PEÇA${faltam===1?'':'S'}</div>`:''}
-        ${cafe?`<div class="dash-meta-txt" style="color:var(--ny);font-weight:700">☕ META REDUZIDA — PARADA DE ${CAFE_PARADA_MIN} MIN</div>`:''}
         ${adjH&&prodH>0?`<div class="dash-meta-txt" style="color:${DASH_ADJ};font-weight:700">⏸ PARADA JUSTIFICADA</div>`:''}</div>
       ${meta>0&&prodH>0?`<div class="dash-eff"><div class="dash-pct-wrap"><svg class="hud-ring" viewBox="0 0 200 120" preserveAspectRatio="none"><ellipse class="r1" cx="100" cy="60" rx="96" ry="54"/><ellipse class="r2" cx="100" cy="60" rx="86" ry="46"/></svg><div class="hud-spin"><i></i><i></i></div><div class="dash-pct">${pct}%</div></div><div class="dash-eff-l">EFICIÊNCIA DA HORA</div>
         <div class="dash-bar"><i style="transform:scaleX(${Math.min(pct,100)/100})"></i></div></div>`:''}
@@ -6019,13 +6017,13 @@ function dashRenderGeral(){ const main=document.getElementById("dashMain"); if(!
   const sig="G|"+hora+"|"+JSON.stringify(dd)+"|"+rb.map(k=>metaRoboEm(k,dashChave())).join(','); if(sig===_dashSigMain) return; _dashSigMain=sig;
   let totalGeral=0;
   const linhas=rb.map(k=>{ const rd=dd[k]||{}, meta=metaRoboEm(k, dashChave());
-    const pa=parseCelVal(rd[campoH(hora)]).num, metaAt=metaHora(meta,hora,rd), corAtual=horaAjuste(rd,hora)?DASH_ADJ:(meta===0||pa===0||metaAt===0)?DASH_NONE:(pa>=metaAt?DASH_OK:DASH_RED);
+    const pa=parseCelVal(rd[campoH(hora)]).num, metaAt=metaHora(meta,hora,rd,dashChave()), corAtual=horaAjuste(rd,hora)?DASH_ADJ:(meta===0||pa===0||metaAt===0)?DASH_NONE:(pa>=metaAt?DASH_OK:DASH_RED);
     const tr=horas.reduce((s,h)=>s+parseCelVal(rd[campoH(h)]).num,0); totalGeral+=tr;
-    const cells=horas.map(h=>{ const v=parseCelVal(rd[campoH(h)]).num, at=h===hora, cafe=ehCafe(h), metaEf=metaHora(meta,h,rd);
-      const ok=metaEf>0&&v>=metaEf, fail=metaEf>0&&v>0&&v<metaEf; let cor=at?corAtual:ok?DASH_OK:fail?DASH_RED:horaAjuste(rd,h)?DASH_ADJ:DASH_NONE; if(cafe) cor=DASH_CAFE;
+    const cells=horas.map(h=>{ const v=parseCelVal(rd[campoH(h)]).num, at=h===hora, metaEf=metaHora(meta,h,rd,dashChave());
+      const ok=metaEf>0&&v>=metaEf, fail=metaEf>0&&v>0&&v<metaEf; let cor=at?corAtual:ok?DASH_OK:fail?DASH_RED:horaAjuste(rd,h)?DASH_ADJ:DASH_NONE;
       return `<td class="${at?'at':''}" style="color:${cor};${at?'background:'+cor+'18':''}">${v>0?v:'—'}</td>`; }).join('');
     return `<tr><td class="rn">${esc(k)}</td><td class="cd">${esc(rd.cod||'—')}</td><td class="mt">${meta||'—'}</td>${cells}<td class="tt">${tr>0?tr.toLocaleString("pt-BR"):'—'}</td></tr>`; }).join('');
-  const heads=horas.map(h=>`<th class="${h===hora?'at':''}${ehCafe(h)?' cafe':''}">${h}${ehCafe(h)?' ☕':''}</th>`).join('');
+  const heads=horas.map(h=>`<th class="${h===hora?'at':''}">${h}</th>`).join('');
   const tot=horas.map(h=>{ const t=rb.reduce((s,k)=>s+parseCelVal((dd[k]||{})[campoH(h)]).num,0); return `<td>${t>0?t:'—'}</td>`; }).join('');
   main.innerHTML=`<div class="dash-geral"><div class="dash-fit"><div class="dash-geral-t">📊 VISÃO GERAL — PRODUÇÃO DO DIA · HORA ATUAL: <b>${hora}</b></div>
     <table class="dash-tbl"><thead><tr><th style="text-align:left">Robô</th><th style="text-align:left">Peça</th><th class="mt">Meta/h</th>${heads}<th class="tt">Total</th></tr></thead>
@@ -6038,8 +6036,7 @@ function dashRenderFooter(){ const f=document.getElementById("dashHoras"); if(!f
   const metaT=rb.reduce((s,k)=>s+metaRoboEm(k, dashChave()),0); let totalDiaV=0;
   f.innerHTML=horas.map(h=>{ const t=rb.reduce((s,k)=>s+parseCelVal((dd[k]||{})[campoH(h)]).num,0); totalDiaV+=t; const at=h===hora;
     const cor=t===0?DASH_NONE:(metaT>0&&t>=metaT)?DASH_OK:DASH_RED;
-    const cafe=ehCafe(h); const cor2=cafe?DASH_CAFE:cor;
-    return `<div class="dash-hc ${at?'at':''}${cafe?' cafe':''}" style="--cor:${cor2}"><div class="hl">${h}${cafe?' ☕':''}${at?' ◀':''}</div><div class="hv">${t>0?t:'—'}</div></div>`; }).join('')
+    return `<div class="dash-hc ${at?'at':''}" style="--cor:${cor}"><div class="hl">${h}${at?' ◀':''}</div><div class="hv">${t>0?t:'—'}</div></div>`; }).join('')
     + `<div class="dash-hc tot"><div class="hl">∑ TOTAL</div><div class="hv">${totalDiaV>0?totalDiaV.toLocaleString("pt-BR"):'—'}</div></div>`; }
 
 /* ============================================================
@@ -6572,7 +6569,7 @@ const GUIA = [
     blocos:[
       {t:'O que mostra', defs:[
         ['Produção de hoje','Total de peças de hoje até a última hora lançada. A setinha compara com o dia anterior que teve produção ATÉ A MESMA HORA (comparação justa: manhã com manhã).'],
-        ['Meta do dia','Quanto da meta de hoje já foi feito e quanto falta. A meta soma a meta/hora de cada robô nas 10 horas do turno dia, já descontando a parada do café, mais as horas da noite que trabalharam (as 22:00 sozinhas juntam as 4 horas da noite = 4 metas). O "ritmo" compara o que foi feito com a meta das horas que já passaram — a cor (verde/amarelo/vermelho) segue o ritmo.'],
+        ['Meta do dia','Quanto da meta de hoje já foi feito e quanto falta. A meta soma a meta/hora de cada robô nas 10 horas do turno dia, mais as horas da noite que trabalharam (as 22:00 sozinhas juntam as 4 horas da noite = 4 metas). O "ritmo" compara o que foi feito com a meta das horas que já passaram — a cor (verde/amarelo/vermelho) segue o ritmo.'],
         ['Dia anterior','O último dia com produção (na segunda é a sexta): total e quanto da meta daquele dia foi atingido.'],
         ['Média diária','Média de peças por dia útil no mês: sem contar hoje (o dia ainda não fechou), sábado, domingo e dias parados. Embaixo, o total do mês com hoje.'],
         ['Top 3 funcionários','Os 3 melhores entre quem foi marcado em cada hora na Meta Diária ("quem fez?"), pelo % da meta (peças ÷ meta das horas que trabalhou). Para entrar no topo precisa de no mínimo 4 h trabalhadas no dia (no começo do dia, até alguém completar 4 h, não tem mínimo); quem fez menos vai para o fim. Mostra robô, horas, peças e metas batidas. Se hoje ainda não tem ninguém marcado, mostra o dia anterior.'],
@@ -6599,7 +6596,7 @@ const GUIA = [
         ['Verde','A hora bateu a meta.'],
         ['Vermelho','A hora ficou abaixo da meta.'],
         ['# no fim (roxo)','Meta com parada justificada — ajuste ou outro motivo (ex.: 45#). As peças somam normal nos totais, a hora fica FORA da conta de metas (nem batida, nem não batida) e aparece à parte como "⏸ parada justificada" no Painel, em Funcionários e no Relatório Mensal.'],
-        ['☕ 09:00','Hora do café: a meta é reduzida porque a máquina roda só 35 dos 60 minutos (25 min de parada).']]},
+        ['☕ 09:00 (dias antigos)','Até 14/12/2026 a 09:00 era a hora do café e tinha meta menor. Desde 15/12/2026 (escala 5x2) ela é uma hora normal, com a meta cheia.']]},
       {t:'Botões do topo', defs:[
         ['📋 Copiar dia anterior','Copia meta, código e pontos do último dia com dados. Pede confirmação e não mexe na produção.'],
         ['🧹 Limpar meta/cód','Apaga meta, código e pontos do dia escolhido. A produção lançada fica.']]},

@@ -6331,7 +6331,7 @@ function _cvGeralHtml(lista, md, sl, ch, robosL){
   let totalG=0;
   const linhas=lista.map(o=>{ const rd=md[o.rn]||{}, tt=_cv.tot[o.rn]||{}, meta=_cvMeta(o.rn,ch); let tr=0;
     const cells=horas.map(h=>{ const cp=campoH(h), v=tt[cp]!=null?tt[cp]:parseCelVal(rd[cp]||'').num, adj=parseCelVal(rd[cp]||'').adj, at=cp===atual; tr+=v;
-      const cor=adj?ADJ:(at&&meta>0&&v>0)?((o.proj||0)>=meta?OK:RED):(meta>0&&v>=meta)?OK:(meta>0&&v>0)?RED:v>0?'#eaf2ff':NONE;   // hora em andamento: verde se está no ritmo de bater a meta, vermelho se não
+      const cor=adj?ADJ:(meta>0&&v>=meta)?OK:(meta>0&&v>0)?RED:v>0?'#eaf2ff':NONE;   // vermelho até bater a meta da hora, verde quando bate (também na hora em andamento)
       return `<td class="${at?'at':''}" style="color:${cor}">${v>0?v:'—'}</td>`; }).join('');
     totalG+=tr;
     return `<tr><td class="rn">${esc(o.rn)}</td><td class="cd">${esc(o.cod)}</td><td class="mt">${meta||'—'}</td>${cells}<td class="tt">${tr>0?tr.toLocaleString('pt-BR'):'—'}</td></tr>`; }).join('');

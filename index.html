@@ -1777,6 +1777,49 @@ body.ap-on #app{zoom:1}
 }
 @media(max-width:560px){.cv-hd,.cv-grid{grid-template-columns:minmax(0,1fr)}.cv-cv{font-size:40px}}
 @media(prefers-reduced-motion:reduce){.cv-n.bump,.cv-card.hit,.cv-plus,.cv-live i{animation:none!important}}
+/* Janela da hora (18/12/2026): nome + parada justificada */
+#modalHora .modal{max-width:560px;padding:22px 22px 18px}
+.hm-top{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:4px 0 16px;border:1px solid rgba(0,240,255,.18);background:linear-gradient(135deg,rgba(0,240,255,.06),rgba(255,43,214,.05));clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.hm-rb{font-family:'Orbitron',sans-serif;font-weight:900;font-size:20px;color:#fff;letter-spacing:.04em}
+.hm-hi{display:flex;flex-direction:column;line-height:1.15}
+.hm-hi b{font-family:'Orbitron',sans-serif;font-size:17px;color:var(--nc)}
+.hm-hi span{font-size:11.5px;color:var(--mut)}
+.hm-num{margin-left:auto;font-family:'Orbitron',sans-serif;font-weight:900;font-size:30px;line-height:1;text-shadow:0 0 16px currentColor}
+.hm-num small{font-size:13px;color:var(--mut);text-shadow:none;font-weight:700}
+.hm-sec{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--nc);margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.hm-sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(0,240,255,.3),transparent)}
+.hm-busca{width:100%;margin-bottom:10px}
+.hm-ant{display:block;width:100%;text-align:left;margin-bottom:8px;padding:8px 12px;border:1px dashed rgba(0,240,255,.4);background:rgba(0,240,255,.05);color:var(--txt);font-size:12.5px;cursor:pointer;border-radius:8px}
+.hm-ant b{color:var(--nc)}
+.hm-ant:hover{background:rgba(0,240,255,.12)}
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;max-height:236px;overflow-y:auto;padding:2px 4px 2px 2px}
+.hm-p{--pc:#00f0ff;position:relative;display:flex;align-items:center;gap:9px;min-width:0;padding:7px 9px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--txt);cursor:pointer;text-align:left;border-radius:10px;transition:border-color .15s,background .15s,transform .1s}
+.hm-p:hover{border-color:var(--pc);background:rgba(255,255,255,.06)}
+.hm-p:active{transform:scale(.97)}
+.hm-p.on{border-color:var(--pc);background:linear-gradient(135deg,rgba(0,240,255,.12),rgba(255,43,214,.08));box-shadow:0 0 14px -6px var(--pc)}
+.hm-av{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-weight:800;font-size:11px;color:#05060d;background:var(--pc);box-shadow:0 0 10px -2px var(--pc)}
+.hm-nm{min-width:0;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:12.5px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-nm small{display:block;font-size:10px;font-weight:500;color:var(--warn)}
+.hm-ck{margin-left:auto;color:var(--pc);font-size:15px}
+.hm-vazio{grid-column:1/-1;color:var(--mut);font-size:12.5px;padding:10px}
+.hm-limpa{margin-top:8px;background:none;border:0;color:var(--danger);font-size:12px;cursor:pointer;padding:4px 0}
+.hm-sw{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:var(--txt);border-radius:10px;cursor:pointer;font-size:13.5px;font-weight:600;text-align:left}
+.hm-sw i{flex:none;position:relative;width:42px;height:24px;border-radius:99px;background:#2a2f4a;transition:background .2s}
+.hm-sw i::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#cfd6ee;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.hm-sw.on{border-color:rgba(180,108,255,.6);background:rgba(180,108,255,.1);color:#e3ccff}
+.hm-sw.on i{background:var(--just);box-shadow:0 0 12px -2px var(--just)}
+.hm-sw.on i::after{transform:translateX(18px);background:#fff}
+.hm-parbox{margin-top:10px}
+.hm-parbox[hidden]{display:none}
+.hm-mot{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.hm-mot button{padding:6px 11px;border-radius:99px;border:1px solid rgba(180,108,255,.35);background:rgba(180,108,255,.06);color:#d9bfff;font-size:12px;cursor:pointer}
+.hm-mot button:hover{background:rgba(180,108,255,.16)}
+.hm-mot button.on{background:var(--just);color:#14002a;border-color:var(--just);font-weight:700}
+#hmTxt{width:100%;resize:vertical;min-height:58px;font-family:inherit;text-transform:none}
+.hm-obs{color:var(--faint);font-size:11px;margin:6px 0 0}
+table.meta-t td.hcell input.auto.hm-click,table.meta-t input.fhinp.hm-click{cursor:pointer}
+table.meta-t td.hcell input.auto.hm-click:hover{border-color:rgba(0,240,255,.55);box-shadow:0 0 10px -4px var(--nc)}
+@media(max-width:560px){.hm-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:42vh}.hm-num{font-size:24px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -1911,6 +1954,22 @@ body.ap-on #app{zoom:1}
 </div>
 
 <!-- MODAL: Config / Backup -->
+<div class="modal-bg" id="modalHora">
+  <div class="modal glass">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0">Hora do robô</h2><button type="button" class="btn ghost tiny" onclick="closeModal('modalHora')" aria-label="Fechar" style="padding:6px 10px;flex:none">✕</button></div>
+    <div class="hm-top" id="hmHead"></div>
+    <div class="hm-sec">Quem estava no robô</div>
+    <input id="hmBusca" class="inp hm-busca" placeholder="Procurar nome…" autocomplete="off" oninput="_hmBusca(this.value)" onkeydown="_hmBuscaEnter(event)">
+    <div id="hmNomes"></div>
+    <div class="hm-sec" style="margin-top:16px">Parada justificada</div>
+    <div id="hmPar"></div>
+    <div class="modal-actions" style="margin-top:16px">
+      <span style="flex:1"></span>
+      <button type="button" class="btn ghost" onclick="closeModal('modalHora')">Cancelar</button>
+      <button type="button" class="btn primary" onclick="salvarHora()">Salvar</button>
+    </div>
+  </div>
+</div>
 <div class="modal-bg" id="modalJust">
   <div class="modal glass" style="max-width:460px">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><h2>⏸ Parada justificada</h2><button type="button" class="btn ghost tiny" onclick="closeModal('modalJust')" aria-label="Fechar" style="padding:6px 10px;flex:none">✕</button></div>
@@ -3416,14 +3475,14 @@ function viewMeta(){
     + `<span class="mleg-k">Legenda</span>`
     + _leg('#00ffae','rgba(0,255,174,.10)','90','Verde — bateu a meta','produziu a meta da hora ou mais')
     + _leg('#ff2b5e','rgba(255,43,94,.10)','62','Vermelho — não bateu','ficou abaixo da meta da hora')
-    + _leg('#b46cff','rgba(180,108,255,.12)','40#','Roxo — parada justificada',isHost?'ajuste ou outro motivo · digite # no fim (nas horas do robô, use o ⏸) · fica fora da conta de metas':'ajuste ou outro motivo · fica fora da conta de metas')
+    + _leg('#b46cff','rgba(180,108,255,.12)','40#','Roxo — parada justificada',isHost?'ajuste ou outro motivo · digite # no fim (nas horas do robô, clique no número) · fica fora da conta de metas':'ajuste ou outro motivo · fica fora da conta de metas')
     + (diaTemCafe(chaveData(selAno,selMes,selDia))?_leg('#f9f871','rgba(249,248,113,.12)','☕','Amarelo — café',`09:00 com meta menor (parada de ${CAFE_PARADA_MIN} min)`):'')
     + `</div>`;
   if(!isHost) head+=`<div class="legend" style="padding-left:6px">Somente leitura — entre como HOST para apontar produção.</div>`;
   else if(isGerente && _gestorDiaLiberado(chave)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔓 Liberado só hoje: o Gestor pode alterar este dia inteiro até a meia-noite.</div>`;
   else if(isGerente && chave!==_chaveDiasAtras(0)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔒 ${chave===_chaveDiasAtras(1)?'Dia anterior: o Gestor só altera a coluna das 22:00. O resto só o HOST muda.':'Dia fechado: o Gestor só altera o dia de hoje. Para mudar este dia, fale com o HOST.'}</div>`;
   else if(divisaoAtiva()) head+=`<div class="legend"><span style="color:var(--ny)">➗ divisão ON — digite o total de pontos; dividimos pela coluna PTS</span></div>`;
-  if(isHost) head+=`<div class="legend" style="padding-left:6px;color:var(--cyan)">🤖 As peças vêm do robô: hora vazia e hora contada pelo robô ficam travadas. Dá para marcar quem estava no robô e a parada justificada (⏸).</div>`;
+  if(isHost) head+=`<div class="legend" style="padding-left:6px;color:var(--cyan)">🤖 As peças vêm do robô: hora vazia e hora contada pelo robô ficam travadas. Clique no número para marcar quem estava no robô e a parada justificada.</div>`;
 
   return head
     + `<div class="card glass"><div class="turno-h"><span style="font-size:15px">☀</span><span class="tg" style="color:var(--ok)">Turno Dia — ${horasDiaPara(chave)[0]} às 17:00</span></div>${metaTable(chave,md,horasDiaPara(chave))}</div>`
@@ -3562,15 +3621,17 @@ function metaTable(chave,md,horas){
       const auto=_horaAuto(rd,campo);
       if(podeEditarMeta(chave,campo)){
         const autoTit=` title="🤖 Contado pelo robô — o número não pode ser mudado. Marque quem estava no robô e, se teve parada justificada, use o ⏸"`;
-        const pjAdd = (auto && jus===null) ? `<button type="button" class="just-b pj-add" aria-label="Marcar parada justificada" title="⏸ Marcar parada justificada nesta hora" onclick="event.stopPropagation();marcarParadaAuto('${chave}','${r}','${campo}')">⏸</button>` : "";
+        const hmOpen = `_hmAbre(event,'${chave}','${r}','${campo}')`;   // 18/12/2026: janela da hora (nome + parada)
+        const pjAdd = "";
+        const jusBtnEd = jus!==null ? `<button type="button" class="just-b${jus?' has':''}" aria-label="Motivo da parada"${jusTit} onclick="${hmOpen}">💬</button>` : "";
         const vazia = !auto && raw==="" && !_horaLiberada(chave,campo);   // 18/12/2026: hora vazia não aceita digitação, as peças vêm do robô
         h+= vazia
           ? `<td class="hcell${cafe?' cafe-td':''}" title="As peças desta hora vêm do robô — não dá para digitar"><input class="auto" value="" readonly tabindex="-1" title="As peças desta hora vêm do robô — não dá para digitar"></td>`
           : ((auto
-          ? `<td class="hcell${cafe?' cafe-td':''}"${jusTit||autoTit}><input class="${cls} auto" value="${esc(String(pv.num))}" readonly tabindex="-1"${jusTit||autoTit}>`
+          ? `<td class="hcell${cafe?' cafe-td':''}"${jusTit||autoTit}><input class="${cls} auto hm-click" value="${esc(String(pv.num))}" readonly${jusTit||autoTit} onclick="${hmOpen}">`
           : `<td class="hcell${cafe?' cafe-td':''}"${jusTit||cafeTit}><input class="${cls}" value="${esc(raw)}"${jusTit} oninput="onMetaInput(this)" onchange="setMeta('${chave}','${r}','${campo}',this.value,this)">`)
-          + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(_nomeCurtoC(func))}" data-full="${esc(func)}" title="${esc(func)}" placeholder="quem fez?" onfocus="_fhFoco(this)" onblur="_fhSai(this)" oninput="_fhAjusta1(this)" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
-          + njTag + jusBtn + pjAdd + `</td>`);
+          + (temFunc ? `<input class="fhinp hm-click${func?' has':''}${cls?' fh-'+cls:''}" value="${esc(_nomeCurtoC(func))}" data-full="${esc(func)}" title="${esc(func||'Clique para marcar quem estava no robô')}" placeholder="quem fez?" readonly onclick="${hmOpen}" ${raw===""?'hidden':''}>` : "")
+          + njTag + jusBtnEd + pjAdd + `</td>`);
       } else {
         h+=`<td class="hcell ${cls}${cafe?' cafe-td':''}${jus!==null?' just-td':''}"${jusTit||cafeTit}${jus!==null?` onclick="abrirJust('${chave}','${r}','${campo}')"`:''} style="font-weight:600;color:${pv.adj?'var(--just)':(raw===''?'var(--faint)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)'))}">${raw===''?'·':esc(String(pv.num))}${raw!==""&&func?`<div class="fhtag" title="${esc(func)}">${esc(_nomeCurtoC(func))}</div>`:""}${njTag}${jusBtn}</td>`;
       }
@@ -3640,6 +3701,87 @@ function tirarParadaAuto(){
   closeModal('modalJust'); _justCtx=null;
   _mainSig=""; saveDebounced(); renderMainSoon();
   showToast('Parada tirada',false,true);
+}
+/* ---------- Janela da hora (18/12/2026) ----------
+   Pedido: "ao clicar no número pra marcar o nome abre com uma lista personalizada com os nomes bonitinhos,
+   e já abre também para colocar ou não a parada personalizada". Uma janela só: quem estava no robô + parada justificada.
+   Grava nos mesmos campos de antes: func_hXXXX, adj_hXXXX (hora do robô), "N#" e just_hXXXX = {txt,por,em}. */
+let _hm=null;
+const HM_MOTIVOS=["Troca de eletrodo","Falta de peça","Manutenção","Setup / troca de peça","Limpeza","Falta de operador","Treinamento","Falta de energia"];
+const HM_CORES=["#00f0ff","#ff2bd6","#00ffae","#f9f871","#a855f7","#ff9f1a","#4facfe","#ff5c80"];
+function _hmCor(n){ let h=0; for(const c of String(n)) h=(h*31+c.charCodeAt(0))>>>0; return HM_CORES[h%HM_CORES.length]; }
+function _hmIni(n){ const p=String(n).trim().split(/[ ]+/).filter(Boolean); return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase(); }
+function _hmAbre(ev,chave,robo,campo){ if(ev){ ev.preventDefault(); ev.stopPropagation(); } abrirHora(chave,robo,campo); }
+function abrirHora(chave,robo,campo){
+  if(!isHost || !podeEditarMeta(chave,campo)) return;
+  const rd=((prod().metas_dias||{})[chave]||{})[String(robo)]||{}; const raw=String(rd[campo]||''); if(raw==='') return;
+  const pv=parseCelVal(raw), j=_justObj(rd,campo);
+  _hm={chave, robo:String(robo), campo, nome:rd['func_'+campo]||'', parada:pv.adj, txt:j?String(j.txt||''):'', busca:''};
+  _hmPinta(); openModal('modalHora');
+  setTimeout(()=>{ const b=document.getElementById('hmBusca'); if(b && !(navigator.maxTouchPoints>0)) b.focus(); },60);
+}
+function _hmPinta(){
+  if(!_hm) return; const {chave,robo,campo}=_hm;
+  const md=(prod().metas_dias||{})[chave]||{}, rd=md[robo]||{}, pv=parseCelVal(rd[campo]||'');
+  const hora=HORAS_TODAS.find(h=>campoH(h)===campo)||campo, p=chave.split('_').map(Number), dt=String(p[2]).padStart(2,'0')+'/'+String(p[1]+1).padStart(2,'0');
+  const meta=metaRoboEm(robo,chave), metaEf=metaHora(meta,hora,{...rd,[campo]:String(pv.num)},chave);
+  const cor=_hm.parada?'var(--just)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)');
+  document.getElementById('hmHead').innerHTML=`<div class="hm-rb">R-${esc(robo)}</div>
+    <div class="hm-hi"><b>${esc(hora)}</b><span>${dt}${_horaAuto(rd,campo)?' · 🤖 contado pelo robô':''}</span></div>
+    <div class="hm-num" style="color:${cor}">${pv.num}<small>${metaEf>0?' / '+metaEf:''} pç</small></div>`;
+  _hmPintaNomes();
+  const on=_hm.parada;
+  document.getElementById('hmPar').innerHTML=`<button type="button" class="hm-sw${on?' on':''}" role="switch" aria-checked="${on}" onclick="_hmSetPar(${!on})"><i></i><span>${on?'Teve parada justificada nesta hora':'Sem parada justificada'}</span></button>
+    <div class="hm-parbox"${on?'':' hidden'}>
+      <div class="hm-mot">${HM_MOTIVOS.map(m=>`<button type="button" class="${_hm.txt===m?'on':''}" onclick="_hmMot(this.textContent)">${esc(m)}</button>`).join('')}</div>
+      <textarea id="hmTxt" class="inp nocaps" rows="2" maxlength="300" placeholder="Ou escreva o motivo do seu jeito…" oninput="_hm.txt=this.value;_hmMarcaMot()">${esc(_hm.txt)}</textarea>
+      <p class="hm-obs">A hora com parada fica roxa e sai da conta da meta. As peças continuam somando.</p>
+    </div>`;
+}
+function _hmPintaNomes(){
+  if(!_hm) return; const {chave,robo,campo}=_hm, md=(prod().metas_dias||{})[chave]||{};
+  // quem já está marcado nesta mesma hora em outro robô
+  const emOutro={}; Object.keys(md).forEach(r=>{ if(r===robo) return; const n=(md[r]||{})['func_'+campo]; if(n) (emOutro[n]=emOutro[n]||[]).push(r); });
+  // pessoa da hora anterior deste robô (atalho)
+  const horas=[...horasDiaPara(chave),...HORAS_NOITE], i=horas.findIndex(h=>campoH(h)===campo);
+  let ant=''; for(let k=i-1;k>=0 && !ant;k--){ ant=(md[robo]||{})['func_'+campoH(horas[k])]||''; }
+  const q=_hm.busca.trim().toLowerCase();
+  const lista=funcionarios().slice().sort((a,b)=>a.localeCompare(b,'pt-BR')).filter(n=>!q || n.toLowerCase().includes(q));
+  const chip=n=>{ const sel=_hm.nome===n, c=_hmCor(n), out=emOutro[n];
+    return `<button type="button" class="hm-p${sel?' on':''}" style="--pc:${c}" onclick="_hmNome(${esc(JSON.stringify(n))})"><span class="hm-av">${esc(_hmIni(n))}</span><span class="hm-nm">${esc(n)}${out?`<small>já no R-${esc(out.join(', R-'))}</small>`:''}</span>${sel?'<b class="hm-ck">✓</b>':''}</button>`; };
+  let h='';
+  if(ant && ant!==_hm.nome && !q) h+=`<button type="button" class="hm-ant" onclick="_hmNome(${esc(JSON.stringify(ant))})">↺ Mesma pessoa da hora anterior: <b>${esc(ant)}</b></button>`;
+  h+=`<div class="hm-grid">${lista.map(chip).join('') || `<div class="hm-vazio">${funcionarios().length?'Nenhum nome com “'+esc(_hm.busca)+'”':'Nenhum funcionário cadastrado — adicione na aba Funcionários'}</div>`}</div>`;
+  if(_hm.nome) h+=`<button type="button" class="hm-limpa" onclick="_hmNome('')">✕ Tirar o nome desta hora</button>`;
+  document.getElementById('hmNomes').innerHTML=h;
+}
+function _hmNome(n){ if(!_hm) return; _hm.nome=(_hm.nome===n && n)?'':n; _hmPintaNomes(); }
+function _hmBusca(v){ if(!_hm) return; _hm.busca=v; _hmPintaNomes(); }
+function _hmBuscaEnter(e){ if(e.key!=='Enter' || !_hm) return; e.preventDefault(); const q=_hm.busca.trim().toLowerCase(); const n=funcionarios().slice().sort((a,b)=>a.localeCompare(b,'pt-BR')).find(x=>x.toLowerCase().includes(q)); if(n){ _hm.nome=n; _hmPintaNomes(); } }
+function _hmSetPar(on){ if(!_hm) return; _hm.parada=!!on; _hmPinta(); if(on) setTimeout(()=>{ const t=document.getElementById('hmTxt'); if(t && !(navigator.maxTouchPoints>0)) t.focus(); },40); }
+function _hmMot(m){ if(!_hm) return; _hm.txt=m; const t=document.getElementById('hmTxt'); if(t) t.value=m; _hmMarcaMot(); }
+function _hmMarcaMot(){ document.querySelectorAll('#hmPar .hm-mot button').forEach(b=>b.classList.toggle('on', b.textContent===String(_hm&&_hm.txt||'').trim())); }
+function salvarHora(){
+  if(!isHost || !_hm) return; const {chave,robo,campo}=_hm;
+  if(!podeEditarMeta(chave,campo) || _travaGestor(chave,campo)){ closeModal('modalHora'); _hm=null; return; }
+  const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
+  const rd=p.metas_dias[chave][robo]; if(String(rd[campo]||'')===''){ closeModal('modalHora'); _hm=null; return; }
+  // nome: só funcionário cadastrado
+  const nome=funcionarios().find(n=>n===_hm.nome)||'';
+  if(nome) rd['func_'+campo]=nome; else delete rd['func_'+campo];
+  // parada justificada
+  const num=parseCelVal(rd[campo]).num, auto=_horaAuto(rd,campo);
+  if(_hm.parada){
+    rd[campo]=num+'#'; if(auto) rd['adj_'+campo]='1';
+    const txt=String(_hm.txt||'').trim().slice(0,300), ant=_justObj(rd,campo);
+    if(txt){ if(!ant || String(ant.txt||'').trim()!==txt) rd['just_'+campo]={txt, por:isGerente?'Gestor':'HOST', em:new Date().toISOString()}; }
+    else delete rd['just_'+campo];
+  } else {
+    rd[campo]=String(num); delete rd['adj_'+campo]; delete rd['just_'+campo];
+  }
+  closeModal('modalHora'); _hm=null;
+  _mainSig=""; saveDebounced(); renderMainSoon();
+  showToast('Hora salva ✓',false,true);
 }
 /* ---------- Motivo da parada justificada (#) — 10/11/2026 ----------
    rd['just_'+campo] = {txt, por:'HOST'|'Gestor', em:ISO}. Só HOST/gestor escreve; todos leem (mouse/clique). */

@@ -2356,7 +2356,7 @@ const PAINEIS = [
   {id:"func",      nome:"Funcionários",     sub:"Desempenho da equipe",  ico:IC.func,    built:true},
   {id:"relat",     nome:"Relatórios",       sub:"Período e exportação",   ico:IC.relat,   built:true},
   {id:"ger",       nome:"Gerenciar",        sub:"Configurações do host", ico:IC.ger,     built:true, host:true},
-  {id:"contagem",  nome:"Contagem Automática",sub:"Só HOST · em preparação",ico:IC.contagem,built:true, host:true, soHost:true},
+  {id:"contagem",  nome:"Contagem Automática",sub:"Peças contadas pelos robôs",ico:IC.contagem,built:true},   // 18/12/2026: liberada para todos (HOST, Gestor e Visualizador)
   {id:"histmetas", nome:"Histórico de Metas",sub:"Só HOST · peça a peça",ico:IC.histmetas,built:true, host:true, soHost:true},
   // 18/12/2026: aba "Alterações da Meta" tirada do menu a pedido (a Meta Diária passou a ser automática). O código (viewAltMeta/_am*) ficou; para voltar, descomentar:
   // {id:"altmeta",   nome:"Alterações da Meta",sub:"Só HOST · quem mudou o quê",ico:IC.altmeta,built:true, host:true, soHost:true},
@@ -7593,7 +7593,7 @@ const _ct = { dia:'', seguir:true, robo:null, rows:[], fim:false, carregado:fals
 function _ehHostPleno(){ return isHost && !isGerente; }
 // abas "só HOST": o HOST vê todas; o Gestor da senha GESTOR_PW_ALTMETA vê também a Alterações da Meta
 function _podeSoHost(id){ return _ehHostPleno() || (id==="altmeta" && isHost && isGerente && gestorAltMeta); }
-function _ctNaTela(){ return _ehHostPleno() && nav.sec==='painel' && (nav.id==='contagem'||nav.id==='histmetas') && document.getElementById('app').style.display!=='none' && !document.body.classList.contains('dash-on'); }
+function _ctNaTela(){ return nav.sec==='painel' && (nav.id==='contagem' || (nav.id==='histmetas' && _ehHostPleno())) && document.getElementById('app').style.display!=='none' && !document.body.classList.contains('dash-on'); }
 function _ctIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function _ctHoje(){ return _ctIso(new Date()); }
 function _ctMaisDia(iso,n){ const p=iso.split('-').map(Number); return _ctIso(new Date(p[0],p[1]-1,p[2]+n)); }
@@ -7682,7 +7682,6 @@ function _ctTick(){
 }
 function viewContagem(){
   return pageHead(IC.contagem,"Contagem Automática","Peças contadas pelos robôs",`<div class="ct-ctl" id="ctCtl"></div>`)
-    + `<div class="ct-aviso"><span>🔒</span><div><b>Em preparação — só o HOST vê esta tela.</b> Aqui aparece cada peça que os robôs mandarem. Nada daqui vai para a Meta Diária: o apontamento continua manual.</div></div>`
     + `<div id="ctWrap"></div>`;
 }
 // Histórico de Metas (igual ao da Tremps): usa a mesma leitura da Contagem Automática, com KPIs, ritmo e a lista peça a peça

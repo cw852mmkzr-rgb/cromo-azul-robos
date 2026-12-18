@@ -1656,6 +1656,127 @@ body.ap-on #app{zoom:1}
 .hm-kpi b{display:block;font-family:'Orbitron',sans-serif;font-size:24px;font-weight:700;color:var(--nc);margin:5px 0 3px;line-height:1.15;overflow-wrap:anywhere}
 .hm-kpi.warn b{color:#ffc95c}.hm-kpi.ok b{color:#00ffae}.hm-kpi small{font-size:11.5px;color:var(--mut)}
 @media(max-width:560px){.hm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-kpi b{font-size:20px}}
+/* ===== Dashboard Ao Vivo — Modelo 4 (18/12/2026) =====
+   Mesmo funcionamento do dashboard da Tremps (todos os robôs juntos, peça a peça), no visual Neon City da Cromo. */
+#cvScreen{display:none;position:fixed;inset:0;z-index:9500;flex-direction:column;overflow:hidden;color:#eaf2ff;font-family:'Chakra Petch','Inter',sans-serif;
+  background:radial-gradient(1100px 560px at 8% -12%,rgba(0,240,255,.13),transparent 60%),radial-gradient(900px 520px at 108% 112%,rgba(255,43,214,.11),transparent 62%),
+  linear-gradient(rgba(0,240,255,.045) 1px,transparent 1px) 0 0/100% 5vh,linear-gradient(90deg,rgba(255,43,214,.035) 1px,transparent 1px) 0 0/5vh 100%,#04050c}
+#cvScreen::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(180deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+.cv-root{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:1.2vh;padding:1.5vh 1.5vw}
+.cv-load{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;font-family:'Share Tech Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#7d8bb0}
+.cv-load i{width:48px;height:48px;border:3px solid #1a1530;border-top-color:#00f0ff;border-right-color:#ff2bd6;border-radius:50%;animation:cvSpin 1s linear infinite}
+@keyframes cvSpin{to{transform:rotate(360deg)}}
+.cv-hd{display:grid;grid-template-columns:auto minmax(170px,1fr) auto auto;gap:1.1vw;align-items:stretch}
+.cv-brand{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:.7vh;padding-right:.4vw}
+.cv-tt{white-space:nowrap;font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(20px,3.6vh,46px);letter-spacing:.12em;line-height:1;
+  background:linear-gradient(90deg,#00f0ff,#ff2bd6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(0,240,255,.35))}
+.cv-tt small{display:block;font-family:'Share Tech Mono',monospace;font-weight:400;font-size:.34em;letter-spacing:.32em;margin-top:.5vh;-webkit-text-fill-color:#7d8bb0}
+.cv-live{display:inline-flex;align-items:center;gap:8px;font-family:'Share Tech Mono',monospace;font-weight:700;font-size:clamp(11px,1.5vh,17px);letter-spacing:.2em;padding:4px 12px;border:1px solid;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.cv-live i{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.cv-live.on{color:#ff2b5e;border-color:rgba(255,43,94,.55);background:rgba(255,43,94,.1)}
+.cv-live.on i,.cv-live.sim i{animation:cvPulse 1.2s ease-in-out infinite}
+.cv-live.off{color:#ffb000;border-color:rgba(255,176,0,.5)}
+.cv-live.sim{color:#f9f871;border-color:rgba(249,248,113,.55);background:rgba(249,248,113,.08)}
+@keyframes cvPulse{50%{opacity:.25;transform:scale(.7)}}
+.cv-acts{display:flex;gap:6px}
+.cv-acts button{background:#0a0d1c;border:1px solid #2a2f56;color:#cfe0ff;width:34px;height:30px;cursor:pointer;font-size:14px;opacity:.45;transition:opacity .2s,border-color .2s;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.cv-acts:hover button,.cv-acts:focus-within button{opacity:1}
+.cv-acts button:hover{border-color:#00f0ff}
+.cv-acts button.cv-sair{opacity:1;background:#3a0a1c;border-color:#ff2b5e;color:#ff5c8a;font-weight:900;box-shadow:0 0 10px rgba(255,43,94,.35)}
+.cv-acts button.cv-sair:hover{background:#ff2b5e;color:#fff}
+.cv-box{position:relative;background:linear-gradient(180deg,rgba(12,14,32,.86),rgba(7,8,20,.86));border:1px solid rgba(0,240,255,.2);padding:1.1vh 1.2vw;min-width:0;display:flex;flex-direction:column;justify-content:center;
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+.cv-lb{font-family:'Share Tech Mono',monospace;font-size:clamp(10px,1.35vh,15px);letter-spacing:.18em;text-transform:uppercase;color:#00f0ff}
+.cv-hrow{display:flex;align-items:baseline;gap:.4vh 1vw;flex-wrap:wrap}
+.cv-hv{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(22px,4.4vh,58px);line-height:1.05;color:#fff;margin-top:.3vh}
+.cv-hs{font-family:'Share Tech Mono',monospace;font-size:clamp(12px,2vh,24px);color:#7d8bb0;white-space:nowrap}
+.cv-hs b{color:#eaf2ff}
+.cv-hbar{height:max(6px,.8vh);background:#161a36;overflow:hidden;margin-top:.8vh}
+.cv-hbar i{display:block;height:100%;background:linear-gradient(90deg,#00f0ff,#ff2bd6);transform-origin:left;transform:scaleX(0);transition:transform .9s linear;box-shadow:0 0 12px rgba(0,240,255,.6)}
+.cv-clk{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1.2vw}
+.cv-clk .cv-lb{color:#5c6890}
+.cv-cv{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(40px,min(15vh,7.4vw),230px);line-height:.95;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:#00f0ff;
+  text-shadow:0 0 22px rgba(0,240,255,.55),3px 0 0 rgba(255,43,214,.45),-2px 0 0 rgba(0,255,174,.25)}
+.cv-tot{padding:.8vh 1.1vw}
+.cv-kv{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(18px,3.4vh,44px);line-height:1.05;color:#00ffae;text-shadow:0 0 20px rgba(0,255,174,.5);white-space:nowrap;margin-top:.3vh}
+.cv-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1.2vh 1vw}
+.cv-card{--c:#00f0ff;--cg:rgba(0,240,255,.4);--cb:rgba(0,240,255,.38);position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:1vh;padding:1.4vh 1.2vw;overflow:hidden;
+  background:linear-gradient(160deg,rgba(14,16,36,.94),rgba(6,7,18,.94));border:1px solid var(--cb);box-shadow:inset 0 0 30px -18px var(--c),0 0 24px -14px var(--c);transition:border-color .4s,box-shadow .4s;
+  clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+.cv-card::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--c),transparent 85%);box-shadow:0 0 14px var(--c)}
+.cv-card::after{content:'';position:absolute;right:10px;bottom:10px;width:22px;height:22px;border-right:2px solid var(--c);border-bottom:2px solid var(--c);opacity:.7}
+.cv-card.hit{animation:cvHit .9s ease-out}
+@keyframes cvHit{30%{box-shadow:inset 0 0 46px -8px var(--c),0 0 30px -4px var(--c)}}
+.cv-ch{display:flex;align-items:flex-start;justify-content:space-between;gap:.6vw;min-width:0;flex-shrink:0}
+.cv-rn{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(18px,3.4vh,44px);color:#fff;line-height:1;letter-spacing:.04em}
+.cv-rn small{display:block;font-family:'Share Tech Mono',monospace;font-weight:400;font-size:.36em;color:#5c6890;letter-spacing:.2em;margin-top:.4vh}
+.cv-pc{display:flex;flex-direction:column;align-items:flex-end;min-width:0;line-height:1.05;text-align:right}
+.cv-pc b{font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(14px,2.7vh,38px);color:#eaf2ff;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-pc small{font-family:'Share Tech Mono',monospace;font-size:clamp(13px,2.3vh,30px);font-weight:700;color:#ff2bd6;letter-spacing:.08em;text-transform:uppercase;margin-top:.2vh;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv-pc small:empty{display:none}
+.cv-num{display:flex;align-items:baseline;justify-content:center;gap:.4vw;min-height:0}
+.cv-n{font-family:'Orbitron',sans-serif;font-weight:900;font-size:var(--cvn,clamp(40px,10.5vh,150px));line-height:.95;color:var(--c);text-shadow:0 0 26px var(--cg);font-variant-numeric:tabular-nums;display:inline-block;transform-origin:center bottom}
+.cv-n.bump{animation:cvBump .55s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes cvBump{30%{transform:scale(1.14);filter:brightness(1.5)}}
+.cv-m{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(16px,3.4vh,44px);color:#4f5880}
+.cv-bar{position:relative;height:max(10px,1.5vh);background:#151933;flex-shrink:0;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.cv-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--c),#fff 220%);transform-origin:left;transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px var(--cg)}
+.cv-st{flex-shrink:0;align-self:center;display:flex;align-items:center;gap:.6vw;font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(13px,2.3vh,30px);letter-spacing:.08em;color:var(--c);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cv-st i{width:max(10px,1.2vh);height:max(10px,1.2vh);background:var(--c);box-shadow:0 0 10px var(--c);flex-shrink:0;transform:rotate(45deg)}
+.cv-card.st-par2 .cv-st,.cv-card.st-par .cv-st{animation:cvBlink 1.4s ease-in-out infinite}
+@keyframes cvBlink{50%{opacity:.45}}
+.cv-card.st-man{--c:#5c6890;--cg:transparent;--cb:rgba(92,104,144,.35);opacity:.8}
+.cv-card.st-man .cv-n{color:#9aa8c8;text-shadow:none}
+.cv-card.st-fora .cv-st,.cv-card.st-man .cv-st{font-size:clamp(11px,1.7vh,22px);opacity:.85}
+.cv-plus{position:absolute;right:1.4vw;top:30%;font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(16px,3vh,38px);color:var(--c);text-shadow:0 0 14px var(--c);pointer-events:none;animation:cvPlus 1.25s ease-out forwards}
+@keyframes cvPlus{from{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:translateY(0) scale(1.1)}to{opacity:0;transform:translateY(-4vh) scale(1)}}
+.cv-strip{display:flex;gap:.45vw;overflow-x:auto;padding-bottom:2px;flex-shrink:0}
+.cv-hr{flex:1 0 auto;min-width:56px;text-align:center;background:rgba(10,11,26,.8);border:1px solid #1c2040;border-top:3px solid var(--hc);padding:.6vh .3vw}
+.cv-hr span{display:block;font-family:'Share Tech Mono',monospace;font-size:clamp(10px,1.35vh,15px);color:#8a99bf}
+.cv-hr b{display:block;font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(13px,2.2vh,28px);color:var(--hc)}
+.cv-hr.fut{opacity:.45}
+.cv-hr.at{background:rgba(0,240,255,.1);border-color:rgba(0,240,255,.5);box-shadow:0 0 16px -4px #00f0ff}
+.cv-hr.at b{color:#fff}
+.cv-geral{display:none;flex:1;min-height:0;overflow:hidden;position:relative;border:1px solid rgba(0,240,255,.16);background:rgba(7,8,20,.7);clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.cv-modo-geral .cv-geral{display:flex;align-items:center;justify-content:center;animation:cvFade .6s ease-out}
+.cv-modo-geral .cv-grid,.cv-modo-geral .cv-strip{display:none}
+.cv-root:not(.cv-modo-geral) .cv-grid{animation:cvFade .6s ease-out}
+@keyframes cvFade{from{opacity:0;transform:translateY(8px)}}
+.cv-gw{transform-origin:center center}
+.cv-gt{font-family:'Orbitron',sans-serif;font-weight:800;letter-spacing:.14em;font-size:15px;color:#00f0ff;margin:0 0 10px;text-align:center}
+.cv-gt b{color:#ff2bd6}
+.cv-tbl{border-collapse:separate;border-spacing:3px;font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px}
+.cv-tbl th{font-family:'Share Tech Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.08em;color:#7d8bb0;padding:6px 9px;background:rgba(0,240,255,.05);white-space:nowrap}
+.cv-tbl th.at{color:#04050c;background:#00f0ff}
+.cv-tbl td{padding:7px 9px;text-align:center;background:rgba(255,255,255,.025);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cv-tbl td.rn{color:#fff;font-weight:900;text-align:left}
+.cv-tbl td.cd{color:#eaf2ff;text-align:left;font-size:.85em}
+.cv-tbl td.mt{color:#7d8bb0}
+.cv-tbl td.at{box-shadow:inset 0 0 0 1px currentColor}
+.cv-tbl td.tt{color:#00ffae}
+.cv-tbl tfoot td{color:#ff2bd6;background:rgba(255,43,214,.07)}
+.cv-tbl tfoot td.tt{color:#00ffae}
+.cv-simbar{position:relative;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px;background:repeating-linear-gradient(135deg,#2a0d26,#2a0d26 12px,#1f0a1c 12px,#1f0a1c 24px);border-bottom:2px solid #ff2bd6;color:#ffb3f0;font-size:13px;flex-shrink:0}
+.cv-simbar>b{color:#ff2bd6;letter-spacing:.12em}
+.cv-sb-tx{margin-right:auto}
+.cv-sb-g{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.cv-simbar button{background:#0a0610;border:1px solid rgba(255,43,214,.45);color:#ff8ae6;padding:5px 9px;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px}
+.cv-simbar button.on{background:#ff2bd6;color:#16001a}
+.cv-simbar button.stop{background:#ff2b5e;border-color:#ff2b5e;color:#fff}
+@media(max-width:1000px){
+  #cvScreen{overflow:auto}
+  .cv-root{flex:none;min-height:100%;padding:12px;gap:10px}
+  .cv-hd{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cv-brand{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:10px}
+  .cv-clk{grid-column:1/-1}
+  .cv-acts button{opacity:1}
+  .cv-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;flex:none}
+  .cv-card{min-height:190px;padding:12px}
+  .cv-geral{flex:none;overflow-x:auto}
+  .cv-n{font-size:48px}
+}
+@media(max-width:560px){.cv-hd,.cv-grid{grid-template-columns:minmax(0,1fr)}.cv-cv{font-size:40px}}
+@media(prefers-reduced-motion:reduce){.cv-n.bump,.cv-card.hit,.cv-plus,.cv-live i{animation:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -4822,7 +4943,9 @@ function viewGerenciar(){
           ${dashModOpt(1,'Modelo 1','R-2000iB · braço amarelo com pinça de solda')}
           ${dashModOpt(2,'Modelo 2','Humanoide neon dançando (a primeira versão)')}
           ${dashModOpt(3,'Modelo 3','Robô cartoon azul com gravata (mascote)')}
-        </div></div>`
+          ${dashModOpt(4,'Modelo 4','Ao vivo · todos os robôs juntos, peça a peça (igual ao da Tremps)')}
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn ghost" onclick="cvAbrir('sim')">▶ Ver simulação do Modelo 4</button><span style="color:var(--faint);font-size:12px">peças fictícias, só neste aparelho · nada é gravado</span></div></div>`
     + `<div class="card glass" style="border-color:rgba(251,113,133,.25)"><h3 style="color:var(--danger)"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>Zona de perigo</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button type="button" class="btn ghost" onclick="baixarBackup()">Baixar backup</button>
@@ -5763,6 +5886,317 @@ function _dashMedeFps(){
     const fps=n/3; if(fps<40){ document.body.classList.add("dash-tv"); try{ localStorage.setItem("cromo_dash_tv","1"); }catch(e){} dashFit(); } };
   requestAnimationFrame(passo);
 }
+// ===== DASHBOARD AO VIVO — MODELO 4 (18/12/2026) =====
+// Pedido: "um novo modelo de dashboard ao vivo, igual o da Tremps de agora, só que com a temática futurística da Cromo".
+// Mesmo funcionamento do Dashboard Ao Vivo da Tremps: todos os robôs juntos, cada peça que o robô conta (tabela producao_robos)
+// aparece na hora, com o número grande da hora em andamento / meta, barra, status curto, "+1" quando chega peça e,
+// a cada 1 minuto, a tabela geral do dia. Só lê o banco: nunca grava nada.
+// Liga quando o HOST escolhe o Modelo 4 em Gerenciar → Modelo do Dashboard TV (vale para o botão do login e o link ?tv=1).
+// Modo 'sim' (só o HOST, pelo Gerenciar): peças fictícias geradas no aparelho, nada é gravado.
+const _cv = { on:false, modo:'real', dash:false, tot:{}, rows:{}, ids:new Set(), maxId:null, flash:{}, vivo:false, erro:'', timers:[], sig:'', carregando:false, novasOcup:false, sim:null, vista:'cards', vistaT0:0 };
+function _cvPad(n){ return String(n).padStart(2,'0'); }
+function _cvChave(d){ return chaveData(d.getFullYear(), d.getMonth(), d.getDate()); }
+function _cvIso(d){ return d.getFullYear()+'-'+_cvPad(d.getMonth()+1)+'-'+_cvPad(d.getDate()); }
+// hora da Meta Diária em andamento — mesma regra do banco (cromo_slot) e do Histórico de Metas (_ctSlot):
+// a peça das 07:xx vai para a coluna 08:00 … 17:xx → 18:00; 18:xx é a janta (fora); 19:xx → 20:00 … 21:xx → 22:00; sábado começa às 06:00
+function _cvHoraOk(d){ const h=d.getHours(), ini=d.getDay()===6?6:7; return (h>=ini&&h<=17)||(h>=19&&h<=21); }
+function _cvSlotDe(d){ if(!_cvHoraOk(d)) return null; const b=new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours());
+  return {campo:campoH(_cvPad(d.getHours()+1)+':00'), ini:b, fim:new Date(b.getTime()+3600000)}; }
+function _cvSlotCampo(d, campo){ const h=parseInt(String(campo).slice(1,3))-1; if(!(h>=0)) return null; const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,30); return _cvSlotDe(x); }
+function _cvProxSlot(d){ const b=new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours()); for(let k=1;k<=30;k++){ const t=new Date(b.getTime()+k*3600000); if(_cvHoraOk(t)) return _cvSlotDe(t); } return null; }
+function _cvHoraDoCampo(cp){ return String(cp).slice(1,3)+':'+String(cp).slice(3,5); }
+function _cvNow(){ const S=_cv.sim; if(_cv.modo!=='sim'||!S) return Date.now(); return S.pausado ? S.tPausa : S.tv0+(Date.now()-S.tr0)*S.vel; }
+function _cvMd(ch){ if(_cv.modo==='sim') return (_cv.sim&&_cv.sim.dados)||{}; return (dados&&dados.producao&&dados.producao.metas_dias&&dados.producao.metas_dias[ch])||{}; }
+function _cvRobos(){ const r=dados&&dados.robos?Object.keys(dados.robos):ROBOS.map(String); return r.sort((a,b)=>Number(a)-Number(b)); }
+function _cvMeta(rn, ch){ if(_cv.modo==='sim') return parseInt(((_cv.sim.dados||{})[rn]||{}).meta)||0; return metaRoboEm(rn, ch); }
+function _cvMediana(a){ const s=a.slice().sort((x,y)=>x-y), n=s.length; return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):null; }
+function _cvDur(s){ s=Math.max(0,Math.round(s)); if(s<60) return s+' s'; const m=Math.floor(s/60); return m<60?m+' min':Math.floor(m/60)+' h '+_cvPad(m%60); }
+function _cvHMS(t){ const d=new Date(t); return [d.getHours(),d.getMinutes(),d.getSeconds()].map(_cvPad).join(':'); }
+function _cvSet(el, html){ if(el && el._h!==html){ el.innerHTML=html; el._h=html; } }
+function _cvRgba(hex, a){ const m=String(hex).replace('#',''); if(m.length!==6) return 'rgba(0,240,255,'+a+')'; return 'rgba('+parseInt(m.slice(0,2),16)+','+parseInt(m.slice(2,4),16)+','+parseInt(m.slice(4,6),16)+','+a+')'; }
+const _CV_ST_COR = {"Setup":"#4facfe","Aguardando":"#a855f7","Manutenção":"#ffb000","Sem mão de obra":"#c77dff","Parado":"#ff2b5e"};
+function _cvAddRow(rows, x){ if(!x || x.obs==='AJUSTE HOST') return; const rn=String(x.robo).replace(/[^0-9]/g,''); (rows[rn]=rows[rn]||[]).push({t:new Date(x.data_hora).getTime(), p:parseInt(x.pecas)||0}); }
+function _cvEvento(rn, p){ _cv.flash[rn]=(_cv.flash[rn]||0)+p; }
+async function _cvGet(q){ const r=await fetch(SUPABASE_URL+'/rest/v1/'+q,{headers:HEADERS_SB,cache:'no-store',signal:AbortSignal.timeout(15000)}); if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }
+
+// ── modo real: totais do dia + peças desde 25 min antes da hora; depois busca só as peças novas a cada 3 s ──
+async function _cvCarregar(){
+  if(_cv.modo!=='real' || _cv.carregando || !_cv.on) return; _cv.carregando=true;
+  const agora=new Date(), sl=_cvSlotDe(agora), desde=new Date((sl?sl.ini:agora).getTime()-25*60000);
+  try{
+    const [s,l]=await Promise.all([
+      _cvGet('producao_por_slot?dia=eq.'+_cvIso(agora)+'&select=robo,campo,pecas'),
+      _cvGet('producao_robos?select=id,robo,pecas,obs,data_hora&data_hora=gte.'+encodeURIComponent(desde.toISOString())+'&order=data_hora.asc,id.asc&limit=1000')
+    ]);
+    const tot={}; s.forEach(x=>{ if(!x.campo||x.campo==='fora') return; const rn=String(x.robo).replace(/[^0-9]/g,''), o=(tot[rn]=tot[rn]||{}); o[x.campo]=(o[x.campo]||0)+(parseInt(x.pecas)||0); });
+    const rows={}; l.forEach(x=>_cvAddRow(rows,x));
+    _cv.tot=tot; _cv.rows=rows; _cv.ids=new Set(l.map(x=>x.id));
+    if(_cv.maxId==null){ const u=await _cvGet('producao_robos?select=id&order=id.desc&limit=1'); _cv.maxId=u.length?u[0].id:0; }
+    l.forEach(x=>{ if(x.id>_cv.maxId) _cv.maxId=x.id; });
+    _cv.erro=''; _cv.vivo=true;
+  }catch(e){ _cv.erro='sem conexão'; _cv.vivo=false; }
+  _cv.carregando=false; _cvTick();
+}
+async function _cvNovas(){
+  if(_cv.modo!=='real' || !_cv.on || _cv.maxId==null || _cv.novasOcup || _cv.carregando) return; _cv.novasOcup=true;
+  try{
+    const lin=await _cvGet('producao_robos?select=id,robo,pecas,obs,data_hora&id=gt.'+_cv.maxId+'&order=id.asc&limit=500');
+    lin.forEach(_cvNovo); _cv.erro=''; _cv.vivo=true;
+  }catch(e){ _cv.erro='sem conexão'; _cv.vivo=false; }
+  _cv.novasOcup=false; if(_cv.on) _cvTick();
+}
+function _cvNovo(x){
+  if(!x || !x.data_hora) return;
+  if(x.id>_cv.maxId) _cv.maxId=x.id;
+  if(_cv.ids.has(x.id)) return; _cv.ids.add(x.id);
+  const d=new Date(x.data_hora); if(_cvIso(d)!==_cvIso(new Date())) return;
+  const rn=String(x.robo).replace(/[^0-9]/g,''), p=parseInt(x.pecas)||0, sl=_cvSlotDe(d);
+  if(sl){ const o=(_cv.tot[rn]=_cv.tot[rn]||{}); o[sl.campo]=(o[sl.campo]||0)+p; }
+  if(x.obs!=='AJUSTE HOST'){ _cvAddRow(_cv.rows,x); (_cv.rows[rn]||[]).sort((a,b)=>a.t-b.t); _cvEvento(rn,p); }
+}
+
+// ── modo simulado (só o HOST): peças fictícias, nada é gravado ──
+function _cvSimIniciar(){
+  const hoje=new Date(), ch=_cvChave(hoje), md=(dados&&dados.producao&&dados.producao.metas_dias&&dados.producao.metas_dias[ch])||{};
+  const sl=_cvSlotDe(hoje) || _cvSlotCampo(hoje,'h1000');
+  const ini=sl.ini.getTime(), start=ini+(sl.fim-sl.ini)*0.35;
+  const S={vel:1, pausado:false, tPausa:start, tv0:start, tr0:Date.now(), dados:{}, fator:{}, prox:{}, trav:new Set()};
+  _cv.sim=S; _cv.tot={}; _cv.rows={}; _cv.flash={};
+  _cvRobos().forEach(rn=>{
+    const rd=md[rn]||{}, meta=parseInt(rd.meta)||[60,48,55,40,72,50][Number(rn)%6];
+    const o={cod:rd.cod||(robos()[rn]||{}).codigo_peca||'', meta:String(meta)};
+    const t=(_cv.tot[rn]={});
+    [...horasDiaPara(ch),...HORAS_NOITE].forEach(h=>{ const cp=campoH(h), s2=_cvSlotCampo(hoje,cp); if(s2 && s2.fim.getTime()<=ini) t[cp]=Math.round(meta*(0.78+Math.random()*0.4)); });
+    S.dados[rn]=o; S.fator[rn]=0.9+Math.random()*0.35; S.prox[rn]=ini+Math.random()*3600/meta*1000;
+  });
+  _cvSimGerar(start,false);
+}
+function _cvSimGerar(ate, anim){
+  const S=_cv.sim; if(!S) return;
+  Object.keys(S.prox).forEach(rn=>{
+    if(S.trav.has(rn)) return;
+    const meta=parseInt((S.dados[rn]||{}).meta)||0; if(meta<=0) return;
+    let t=S.prox[rn], n=0;
+    while(t<=ate && n<400){
+      n++; const d=new Date(t), sl=_cvSlotDe(d);
+      if(sl){
+        const o=(_cv.tot[rn]=_cv.tot[rn]||{}); o[sl.campo]=(o[sl.campo]||0)+1;
+        (_cv.rows[rn]=_cv.rows[rn]||[]).push({t,p:1}); if(anim) _cvEvento(rn,1);
+        t+=3600/meta/S.fator[rn]*(0.72+Math.random()*0.56)*1000;
+        if(Math.random()<0.012) t+=(200+Math.random()*520)*1000;   // de vez em quando o robô para alguns minutos
+      } else { const px=_cvProxSlot(d); t=px?Math.max(t+1000,px.ini.getTime()):Infinity; }
+    }
+    S.prox[rn]=t; const r=_cv.rows[rn]; if(r && r.length>400) _cv.rows[rn]=r.slice(-250);
+  });
+}
+function _cvSimVel(v){ const S=_cv.sim; if(!S) return; const a=_cvNow(); S.tv0=a; S.tr0=Date.now(); S.vel=v; if(S.pausado) S.tPausa=a; _cvSimBar(); _cvTick(); }
+function _cvSimPausa(){ const S=_cv.sim; if(!S) return; if(S.pausado){ S.tv0=S.tPausa; S.tr0=Date.now(); S.pausado=false; } else { S.tPausa=_cvNow(); S.pausado=true; } _cvSimBar(); _cvTick(); }
+function _cvSimTrava(rn){ const S=_cv.sim; if(!S) return;
+  if(S.trav.has(rn)){ S.trav.delete(rn); const meta=parseInt((S.dados[rn]||{}).meta)||60; S.prox[rn]=_cvNow()+3600/meta*1000; } else S.trav.add(rn);
+  _cvSimBar(); _cvTick(); }
+function _cvSimBar(){
+  const bar=document.getElementById('cvSimBar'), S=_cv.sim; if(!bar||!S) return;
+  _cvSet(bar, `<b>🧪 SIMULAÇÃO</b><span class="cv-sb-tx">peças fictícias · nada é gravado</span>
+    <span class="cv-sb-g">Velocidade ${[1,5,20,60].map(v=>`<button type="button" class="${S.vel===v?'on':''}" onclick="_cvSimVel(${v})">${v}×</button>`).join('')}</span>
+    <button type="button" onclick="_cvSimPausa()">${S.pausado?'▶ Continuar':'⏸ Pausar'}</button>
+    <span class="cv-sb-g">Parar robô ${Object.keys(S.prox).sort().map(rn=>`<button type="button" class="${S.trav.has(rn)?'stop':''}" onclick="_cvSimTrava('${rn}')">${rn}</button>`).join('')}</span>`);
+}
+
+// ── abrir / fechar ──
+function cvAbrir(modo, dash){
+  if(modo==='sim' && !_ehHostPleno()){ showToast('Só o HOST usa a simulação',true); return; }
+  if(_cv.on) cvFechar(true);
+  Object.assign(_cv,{on:true, modo, dash:!!dash, tot:{}, rows:{}, ids:new Set(), maxId:null, flash:{}, vivo:false, erro:'', sig:'', sim:null, vista:'cards', vistaT0:Date.now(), carregando:false, novasOcup:false});
+  let ov=document.getElementById('cvScreen'); if(!ov){ ov=document.createElement('div'); ov.id='cvScreen'; document.body.appendChild(ov); }
+  ov.innerHTML=(modo==='sim'?'<div class="cv-simbar" id="cvSimBar"></div>':'')+'<div class="cv-root" id="cvRoot"><div class="cv-load"><i></i>Conectando à contagem dos robôs…</div></div>';
+  ov.style.display='flex'; document.body.style.overflow='hidden';
+  if(modo==='sim'){ _cvSimIniciar(); _cvSimBar(); _cv.timers.push(setInterval(()=>{ _cvSimGerar(_cvNow(),true); _cvTick(); },400)); }
+  else {
+    _cvCarregar();
+    _cv.timers.push(setInterval(_cvTick,1000));
+    _cv.timers.push(setInterval(_cvNovas,3000));          // peças novas
+    _cv.timers.push(setInterval(_cvCarregar,15000));      // confere tudo de novo
+    _cv.timers.push(setInterval(()=>{ if(!_cv.dash) return; lastUserAction=0; loadFromAPI(); },15000));   // meta, peça e status dos robôs
+  }
+  _cvTick();
+}
+function cvFechar(trocando){
+  _cv.timers.forEach(t=>clearInterval(t)); _cv.timers=[]; _cv.on=false; _cv.sim=null;
+  const ov=document.getElementById('cvScreen'); if(ov){ ov.style.display='none'; ov.innerHTML=''; }
+  document.body.style.overflow='';
+  try{ if(document.fullscreenElement) document.exitFullscreen(); }catch(_){}
+  if(trocando) return;
+  if(_cv.dash){ _cv.dash=false; exitDashboard(); }
+}
+// o Dashboard TV (startDashboard) chama isto quando o modelo escolhido é o 4
+function _cvDoDash(){
+  if(_cv.on && _cv.dash) return;
+  [dashTimer,dashClockTimer].forEach(t=>clearInterval(t)); clearTimeout(dashSlideTimer);
+  document.getElementById('dashScreen').style.display='none';
+  cvAbrir('real', true);
+}
+function _cvTelaCheia(){ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(_){} }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && _cv.on && _cv.modo==='sim') cvFechar(); });
+
+// ── cálculo de cada robô na hora em andamento (igual ao _vvCalc da Tremps) ──
+function _cvCalc(rn, now, sl, ch, md){
+  const rd=md[rn]||{}, c=robos()[rn]||{}, tot=_cv.tot[rn]||{};
+  const val=cp=>(tot[cp]!=null?tot[cp]:parseCelVal(rd[cp]||'').num);
+  let hoje=0; [...horasDiaPara(ch),...HORAS_NOITE].forEach(h=>{ hoje+=val(campoH(h)); });
+  const o={rn, hoje, cod:String(rd.cod||c.codigo_peca||'—'), cnt:0, meta:0, aj:false, gap:null, desde:null, proj:null, ticks:0, st:null};
+  if(sl){
+    const cp=sl.campo, hora=_cvHoraDoCampo(cp);
+    o.cnt=val(cp); o.meta=_cvMeta(rn,ch); if(ehCafe(hora,ch)) o.meta=Math.max(1,Math.round(o.meta*(60-CAFE_PARADA_MIN)/60));
+    o.aj=parseCelVal(rd[cp]||'').adj;
+    const dur=sl.fim-sl.ini, rows=(_cv.rows[rn]||[]).filter(x=>x.t<=now);
+    o.ticks=rows.filter(x=>x.t>=sl.ini.getTime() && x.t<sl.fim.getTime()).length;
+    const gaps=[]; for(let i=rows.length-1;i>0&&gaps.length<8;i--){ const g=(rows[i].t-rows[i-1].t)/1000; if(g>0&&g<1500) gaps.push(g); }
+    o.gap=gaps.length>=2?_cvMediana(gaps):null;
+    o.desde=rows.length?(now-rows[rows.length-1].t)/1000:null;
+    const rest=Math.max(0,(sl.fim-now)/1000), pass=(now-sl.ini)/1000, g=o.gap||(o.meta>0?dur/1000/o.meta:null);
+    o.proj=o.meta>0&&o.cnt>=o.meta?o.cnt:(g?Math.round(o.cnt+rest/Math.max(g,o.desde||0)):o.cnt);
+    const parado=pass>240 && (o.desde==null?o.cnt===0:o.desde>Math.max(4*(o.gap||60),240));
+    const stR=(c.status && c.status!=='Produzindo') ? c.status : null;
+    if(o.aj) o.st={k:'aj', txt:'PARADA JUSTIFICADA', cor:'#b46cff'};
+    else if(o.meta>0 && o.cnt>=o.meta) o.st={k:'ok', txt:'META BATIDA', cor:'#00ffae'};
+    else if(stR && !o.ticks) o.st={k:'par2', txt:stR.toUpperCase(), cor:_CV_ST_COR[stR]||'#ff2b5e'};
+    else if(ehCafe(hora,ch)) o.st={k:'cafe', txt:'CAFÉ', cor:'#ffb000'};
+    else if(parado) o.st={k:(o.desde||pass)>600?'par2':'par', txt:o.desde==null?'SEM PEÇA':'PARADO '+_cvDur(o.desde).toUpperCase(), cor:(o.desde||pass)>600?'#ff2b5e':'#ff9f1a'};
+    else if(o.meta<=0) o.st={k:'sm', txt:'SEM META', cor:'#00f0ff'};
+    else if(o.proj>=o.meta) o.st={k:'rit', txt:'NO RITMO', cor:'#00ffae'};
+    else if(o.proj>=o.meta*0.9) o.st={k:'ap', txt:'ATENÇÃO', cor:'#f9f871'};
+    else o.st={k:'ab', txt:'ATRASADO', cor:'#ff2b5e'};
+  } else o.st={k:'fora', txt:new Date(now).getHours()===18?'JANTA':'FORA DO TURNO', cor:'#5c6890'};
+  o.stR=c.status||'';
+  return o;
+}
+
+// ── desenho: estrutura montada uma vez; depois só os números mudam ──
+function _cvTick(){
+  if(!_cv.on) return;
+  if(_cv.dash && dados && dashModelo()!==4){ cvFechar(true); _cv.dash=false; startDashboard(); return; }   // o HOST trocou de modelo
+  const root=document.getElementById('cvRoot'); if(!root) return;
+  const nowT=_cvNow(), now=new Date(nowT), sl=_cvSlotDe(now), ch=_cvChave(now), md=_cvMd(ch), robosL=_cvRobos();
+  if(!dados && _cv.modo!=='sim'){ _cvSet(root,'<div class="cv-load"><i></i>Carregando os robôs…</div>'); _cv.sig=''; return; }
+  const sig=_cv.modo+'|'+robosL.join(','); if(sig!==_cv.sig){ _cv.sig=sig; _cvMonta(root, robosL); }
+  const q=s=>root.querySelector('[data-g="'+s+'"]');
+  const lista=robosL.map(rn=>_cvCalc(rn,nowT,sl,ch,md));
+  const lv=q('live'); _cvSet(lv, _cv.modo==='sim'?'<i></i>SIMULAÇÃO':(_cv.vivo?'<i></i>AO VIVO':(_cv.erro?'<i></i>SEM CONEXÃO':'<i></i>CONECTANDO')));
+  lv.className='cv-live '+(_cv.modo==='sim'?'sim':_cv.vivo?'on':'off');
+  q('clk').textContent=_cvHMS(nowT);
+  if(sl){
+    const rest=(sl.fim-now)/1000;
+    _cvSet(q('hora'), _cvHoraDoCampo(sl.campo));
+    q('hfill').style.transform='scaleX('+Math.min(1,(now-sl.ini)/(sl.fim-sl.ini)).toFixed(4)+')';
+    _cvSet(q('hsub'), `faltam <b>${Math.max(1,Math.ceil(rest/60))} min</b>`);
+  } else {
+    const px=_cvProxSlot(now);
+    _cvSet(q('hora'), now.getHours()===18?'JANTA':'—'); q('hfill').style.transform='scaleX(0)';
+    _cvSet(q('hsub'), px&&px.ini.getDate()===now.getDate()?'volta às <b>'+_cvPad(px.ini.getHours())+':00</b>':'fora do turno');
+  }
+  _cvSet(q('kd'), lista.reduce((s,o)=>s+o.hoje,0).toLocaleString('pt-BR'));
+  lista.forEach(o=>_cvCard(o,sl));
+  _cvFitNum(root);
+  if(Date.now()-(_cv.vistaT0||0)>=60000) _cvTrocaVista(true);
+  const geral=_cv.vista==='geral'; root.classList.toggle('cv-modo-geral',geral);
+  if(geral){ const g=q('geral'), antes=g._h; _cvSet(g,_cvGeralHtml(lista,md,sl,ch,robosL)); const fk=innerWidth+'x'+innerHeight; if(g._h!==antes||g._fk!==fk){ g._fk=fk; _cvFitGeral(g); } }
+  // faixa das horas do dia
+  _cvSet(q('strip'), [...horasDiaPara(ch),...HORAS_NOITE].map(h=>{
+    const cp=campoH(h), s2=_cvSlotCampo(now,cp), atual=sl&&sl.campo===cp; let t=0,m=0;
+    lista.forEach(o=>{ const rd=md[o.rn]||{}, tt=_cv.tot[o.rn]||{}, v=tt[cp]!=null?tt[cp]:parseCelVal(rd[cp]||'').num; t+=v; if(v>0&&!parseCelVal(rd[cp]||'').adj) m+=_cvMeta(o.rn,ch); });
+    const fut=s2&&s2.ini>now, cor=atual?'#00f0ff':(fut||!t)?'#2e3358':(m&&t>=m?'#00ffae':'#ff2b5e');
+    return `<div class="cv-hr${atual?' at':''}${fut?' fut':''}" style="--hc:${cor}"><span>${h}</span><b>${t?t.toLocaleString('pt-BR'):'—'}</b></div>`;
+  }).join(''));
+  _cv.flash={};
+}
+function _cvTrocaVista(semTick){ _cv.vista=_cv.vista==='geral'?'cards':'geral'; _cv.vistaT0=Date.now(); if(!semTick) _cvTick(); }
+function _cvMonta(root, robosL){
+  const n=robosL.length, cols=n<=4?2:n<=6?3:n<=12?4:5;
+  root.innerHTML=`
+    <header class="cv-hd">
+      <div class="cv-brand"><div class="cv-tt">CROMO AZUL<small>CÉLULAS ROBÓTICAS · AO VIVO</small></div><span class="cv-live" data-g="live"></span>
+        <div class="cv-acts"><button type="button" onclick="_cvTrocaVista()" title="Trocar entre robôs e tabela geral">⇄</button><button type="button" onclick="_cvTelaCheia()" title="Tela cheia">⛶</button><button type="button" class="cv-sair" onclick="cvFechar()" title="Sair">✕</button></div></div>
+      <div class="cv-box"><div class="cv-lb">Hora</div><div class="cv-hrow"><div class="cv-hv" data-g="hora">—</div><div class="cv-hs" data-g="hsub"></div></div><div class="cv-hbar"><i data-g="hfill"></i></div></div>
+      <div class="cv-clk"><div class="cv-lb">Hora atual</div><div class="cv-cv" data-g="clk">--:--:--</div></div>
+      <div class="cv-box cv-tot"><div class="cv-lb">Total do dia</div><div class="cv-kv" data-g="kd">0</div></div>
+    </header>
+    <div class="cv-geral" data-g="geral"></div>
+    <div class="cv-grid" style="--cols:${cols}">${robosL.map(rn=>`
+      <div class="cv-card" id="cv-c-${rn}">
+        <div class="cv-ch"><span class="cv-rn">${esc(rn)}<small>FANUC</small></span><span class="cv-pc"><b data-r="pc"></b><small data-r="cli"></small></span></div>
+        <div class="cv-num"><span class="cv-n" data-r="n">0</span><span class="cv-m" data-r="m"></span></div>
+        <div class="cv-bar" data-r="bar"><i data-r="fill"></i></div>
+        <div class="cv-st" data-r="st"></div>
+      </div>`).join('')}</div>
+    <footer class="cv-strip" data-g="strip"></footer>`;
+}
+// número grande: se não couber na altura do cartão, diminui (mede só quando muda o tamanho da tela)
+function _cvFitNum(root){
+  const c=root.querySelector('.cv-card'), n=c&&c.querySelector('.cv-n'); if(!n) return;
+  const key=innerWidth+'x'+innerHeight+'|'+root.querySelectorAll('.cv-card').length+'|'+(document.fonts?document.fonts.status:'');
+  if(c._fitKey===key || !c.clientHeight) return;
+  root.style.removeProperty('--cvn');
+  const cs=getComputedStyle(c), gap=parseFloat(cs.rowGap)||0;
+  const fixo=['.cv-ch','.cv-bar','.cv-st'].reduce((s,k)=>s+((c.querySelector(k)||{}).offsetHeight||0),0);
+  const livre=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-fixo-gap*3;
+  const fs=parseFloat(getComputedStyle(n).fontSize), alto=n.parentNode.scrollHeight, alvo=Math.max(26,fs*livre/alto);
+  if(livre>0 && alto>0 && alvo<fs-0.5) root.style.setProperty('--cvn',alvo.toFixed(1)+'px');
+  c._fitKey=key;
+}
+function _cvCard(o, sl){
+  const el=document.getElementById('cv-c-'+o.rn); if(!el) return;
+  const r=k=>el.querySelector('[data-r="'+k+'"]');
+  // robô sem nenhuma peça nesta hora fica neutro (cinza, "—"); ganha cor com a 1ª peça
+  const vazio=sl && o.cnt===0 && ['par','par2','ab','ap','rit','sm'].includes(o.st.k) && (o.st.k!=='par2' || /^(SEM PEÇA|PARADO)/.test(o.st.txt));
+  let st=vazio?{k:'man',txt:'',cor:'#5c6890'}:o.st;
+  // status do robô (Setup, Manutenção, Sem mão de obra, Parado, Aguardando) pinta o cartão; parada justificada ganha dele
+  const usaSt=o.stR && o.stR!=='Produzindo' && !o.aj;
+  if(usaSt) st={k:'mst', txt:o.stR.toUpperCase(), cor:_CV_ST_COR[o.stR]||'#ff2b5e'};
+  el.style.setProperty('--c',st.cor); el.style.setProperty('--cg',_cvRgba(st.cor,.5)); el.style.setProperty('--cb',_cvRgba(st.cor,.4));
+  el.className='cv-card st-'+st.k;
+  // só aparecem as palavras que importam de longe (igual à Tremps): META BATIDA, PARADO X MIN, PARADA JUSTIFICADA, status do robô, JANTA/FORA DO TURNO
+  const some=!usaSt && (vazio || ['NO RITMO','ATENÇÃO','ATRASADO','SEM PEÇA','SEM META'].includes(st.txt));
+  const sEl=r('st'); _cvSet(sEl,'<i></i>'+esc(st.txt)); sEl.style.visibility=some?'hidden':'';
+  _cvSet(r('pc'), esc(o.cod));
+  _cvSet(r('cli'), esc(dashClientePeca(o.cod, robos()[o.rn])));
+  const temV=sl && (o.cnt>0 || !vazio);
+  _cvSet(r('n'), temV?o.cnt.toLocaleString('pt-BR'):'—');
+  _cvSet(r('m'), sl&&o.meta>0?'/'+o.meta:'');
+  r('bar').style.visibility=temV&&o.meta>0?'visible':'hidden';
+  r('fill').style.transform='scaleX('+(o.meta>0?Math.min(1,o.cnt/o.meta):0).toFixed(4)+')';
+  const f=_cv.flash[o.rn];
+  if(f){
+    const n=r('n'); n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump');
+    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+    const p=document.createElement('span'); p.className='cv-plus'; p.textContent='+'+f; el.appendChild(p); setTimeout(()=>p.remove(),1300);
+  }
+}
+// tabela geral do dia (alterna com os cartões a cada 1 minuto), com os números ao vivo
+function _cvGeralHtml(lista, md, sl, ch, robosL){
+  const horas=[...horasDiaPara(ch),...HORAS_NOITE], atual=sl?sl.campo:'';
+  const OK='#00ffae', RED='#ff2b5e', ADJ='#b46cff', NONE='#4a5a7a';
+  let totalG=0;
+  const linhas=lista.map(o=>{ const rd=md[o.rn]||{}, tt=_cv.tot[o.rn]||{}, meta=_cvMeta(o.rn,ch); let tr=0;
+    const cells=horas.map(h=>{ const cp=campoH(h), v=tt[cp]!=null?tt[cp]:parseCelVal(rd[cp]||'').num, adj=parseCelVal(rd[cp]||'').adj, at=cp===atual; tr+=v;
+      const cor=adj?ADJ:(meta>0&&v>=meta)?OK:(meta>0&&v>0)?(at?'#ffffff':RED):v>0?'#eaf2ff':NONE;
+      return `<td class="${at?'at':''}" style="color:${cor}">${v>0?v:'—'}</td>`; }).join('');
+    totalG+=tr;
+    return `<tr><td class="rn">${esc(o.rn)}</td><td class="cd">${esc(o.cod)}</td><td class="mt">${meta||'—'}</td>${cells}<td class="tt">${tr>0?tr.toLocaleString('pt-BR'):'—'}</td></tr>`; }).join('');
+  const tot=horas.map(h=>{ const cp=campoH(h), t=lista.reduce((s,o)=>{ const tt=_cv.tot[o.rn]||{}; return s+(tt[cp]!=null?tt[cp]:parseCelVal((md[o.rn]||{})[cp]||'').num); },0); return `<td class="${cp===atual?'at':''}">${t>0?t:'—'}</td>`; }).join('');
+  return `<div class="cv-gw"><div class="cv-gt">VISÃO GERAL · PRODUÇÃO DO DIA${sl?' · HORA <b>'+_cvHoraDoCampo(atual)+'</b>':''}</div>
+    <table class="cv-tbl"><thead><tr><th style="text-align:left">Robô</th><th style="text-align:left">Peça</th><th>Meta/h</th>${horas.map(h=>`<th class="${campoH(h)===atual?'at':''}">${h}</th>`).join('')}<th>Total</th></tr></thead>
+    <tbody>${linhas}</tbody><tfoot><tr><td colspan="3" style="text-align:left">TOTAL GERAL</td>${tot}<td class="tt">${totalG.toLocaleString('pt-BR')}</td></tr></tfoot></table></div>`;
+}
+// a tabela cresce/encolhe para caber inteira na tela
+function _cvFitGeral(g){
+  const w=g.firstElementChild; if(!w) return; const t=w.querySelector('table'); w.style.transform=''; if(t) t.style.height='';
+  const W=g.clientWidth-24, H=g.clientHeight-24, nw=w.scrollWidth, nh=w.scrollHeight; if(!nw||!nh||W<=0||H<=0) return;
+  const z=Math.min(2.2, W/nw, H/nh);
+  if(t && H/z-nh>8) t.style.height=(t.offsetHeight+(H/z-nh)*0.92)+'px';   // sobrou altura: linhas mais grossas
+  w.style.transform='scale('+z.toFixed(3)+')';
+}
+window.addEventListener('resize',()=>{ if(_cv.on){ const g=document.querySelector('#cvRoot [data-g="geral"]'); if(g) g._fk=''; _cvTick(); } });
+
 function startDashboard(){ isHost=false;
   document.body.classList.add("dash-on"); const md=_dashModo(); if(md) document.body.classList.add("dash-tv"); if(md==="leve") document.body.classList.add("dash-leve");
   _dashRuido(); setTimeout(_dashMedeFps,500);
@@ -5864,7 +6298,9 @@ function dashNextSlide(){ if(!dados) return; dashGlitch();
   else if(_dashIdx>=_dashSeq.length-1) _dashGeral=true;
   else _dashIdx++;
   _dashSigMain=""; renderDash(); dashScheduleNext(); }
-function renderDash(){ if(!dados) return; if(!_dashSeq.length) dashIniciarCarrossel();
+function renderDash(){ if(!dados) return;
+  if(dashModelo()===4 && document.body.classList.contains('dash-on')){ _cvDoDash(); return; }   // Modelo 4 = Dashboard Ao Vivo
+  if(!_dashSeq.length) dashIniciarCarrossel();
   try{ if(_dashGeral) dashRenderGeral(); else dashRenderRobo(_dashSeq[_dashIdx]); }catch(e){ console.error("dash",e); }
   dashRenderFooter(); }
 

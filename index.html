@@ -3563,7 +3563,7 @@ function metaTable(chave,md,horas){
       if(podeEditarMeta(chave,campo)){
         const autoTit=` title="🤖 Contado pelo robô — o número não pode ser mudado. Marque quem estava no robô e, se teve parada justificada, use o ⏸"`;
         const pjAdd = (auto && jus===null) ? `<button type="button" class="just-b pj-add" aria-label="Marcar parada justificada" title="⏸ Marcar parada justificada nesta hora" onclick="event.stopPropagation();marcarParadaAuto('${chave}','${r}','${campo}')">⏸</button>` : "";
-        const vazia = !auto && raw==="";   // 18/12/2026: hora vazia não aceita digitação, as peças vêm do robô
+        const vazia = !auto && raw==="" && !_horaLiberada(chave,campo);   // 18/12/2026: hora vazia não aceita digitação, as peças vêm do robô
         h+= vazia
           ? `<td class="hcell${cafe?' cafe-td':''}" title="As peças desta hora vêm do robô — não dá para digitar"><input class="auto" value="" readonly tabindex="-1" title="As peças desta hora vêm do robô — não dá para digitar"></td>`
           : ((auto
@@ -3591,7 +3591,7 @@ function divisaoAtiva(){ if(!PTS_VISIVEL) return false; return !(dados&&dados.co
 function setMeta(chave,robo,campo,v,el){
   if(!isHost||_travaGestor(chave,campo)){ _mainSig='';renderMainSoon(); return; }
   if(_horaAuto(((prod().metas_dias||{})[chave]||{})[String(robo)],campo)){ showToast('Hora contada pelo robô: o número não pode ser mudado',true); _mainSig='';renderMainSoon(); return; }
-  if(String((((prod().metas_dias||{})[chave]||{})[String(robo)]||{})[campo]||'').trim()===''){ showToast('As peças vêm do robô: não dá para digitar numa hora vazia',true); _mainSig='';renderMainSoon(); return; }
+  if(!_horaLiberada(chave,campo) && String((((prod().metas_dias||{})[chave]||{})[String(robo)]||{})[campo]||'').trim()===''){ showToast('As peças vêm do robô: não dá para digitar numa hora vazia',true); _mainSig='';renderMainSoon(); return; }
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo];
   v=String(v).trim();
@@ -3618,6 +3618,9 @@ function setMeta(chave,robo,campo,v,el){
 /* ---------- Hora contada pelo robô (18/12/2026) ----------
    O banco (cromo_auto_metas, a cada 2 s) escreve as peças da hora e marca auto_hXXXX = "1".
    Ninguém muda o número; a parada justificada vira adj_hXXXX = "1" e o banco grava "N#". */
+// 18/12/2026: a contagem automática só começou às 09:39 — o HOST pode lançar à mão as 08:00 e 09:00 desse dia
+const HORAS_LIBERADAS = { "2026_11_18":["h0800","h0900"] };
+function _horaLiberada(chave,campo){ return _ehHostPleno() && (HORAS_LIBERADAS[chave]||[]).includes(campo); }
 function _horaAuto(rd,campo){ return !!(rd && rd['auto_'+campo]==='1'); }
 function _diaTemAuto(md){ return Object.values(md||{}).some(rd=>rd && Object.keys(rd).some(k=>k.startsWith('auto_h') && rd[k]==='1')); }
 function marcarParadaAuto(chave,robo,campo){
@@ -6178,7 +6181,7 @@ function _cvGeralHtml(lista, md, sl, ch, robosL){
   let totalG=0;
   const linhas=lista.map(o=>{ const rd=md[o.rn]||{}, tt=_cv.tot[o.rn]||{}, meta=_cvMeta(o.rn,ch); let tr=0;
     const cells=horas.map(h=>{ const cp=campoH(h), v=tt[cp]!=null?tt[cp]:parseCelVal(rd[cp]||'').num, adj=parseCelVal(rd[cp]||'').adj, at=cp===atual; tr+=v;
-      const cor=adj?ADJ:(meta>0&&v>=meta)?OK:(meta>0&&v>0)?(at?'#ffffff':RED):v>0?'#eaf2ff':NONE;
+      const cor=adj?ADJ:(meta>0&&v>=meta)?OK:(meta>0&&v>0)?RED:v>0?'#eaf2ff':NONE;
       return `<td class="${at?'at':''}" style="color:${cor}">${v>0?v:'—'}</td>`; }).join('');
     totalG+=tr;
     return `<tr><td class="rn">${esc(o.rn)}</td><td class="cd">${esc(o.cod)}</td><td class="mt">${meta||'—'}</td>${cells}<td class="tt">${tr>0?tr.toLocaleString('pt-BR'):'—'}</td></tr>`; }).join('');

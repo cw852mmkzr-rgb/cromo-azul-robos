@@ -3302,7 +3302,7 @@ function viewMeta(){
   else if(isGerente && _gestorDiaLiberado(chave)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔓 Liberado só hoje: o Gestor pode alterar este dia inteiro até a meia-noite.</div>`;
   else if(isGerente && chave!==_chaveDiasAtras(0)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔒 ${chave===_chaveDiasAtras(1)?'Dia anterior: o Gestor só altera a coluna das 22:00. O resto só o HOST muda.':'Dia fechado: o Gestor só altera o dia de hoje. Para mudar este dia, fale com o HOST.'}</div>`;
   else if(divisaoAtiva()) head+=`<div class="legend"><span style="color:var(--ny)">➗ divisão ON — digite o total de pontos; dividimos pela coluna PTS</span></div>`;
-  if(isHost && _diaTemAuto(md)) head+=`<div class="legend" style="padding-left:6px;color:var(--cyan)">🤖 As horas contadas pelo robô ficam travadas: dá para marcar quem estava no robô e a parada justificada (⏸).</div>`;
+  if(isHost) head+=`<div class="legend" style="padding-left:6px;color:var(--cyan)">🤖 As peças vêm do robô: hora vazia e hora contada pelo robô ficam travadas. Dá para marcar quem estava no robô e a parada justificada (⏸).</div>`;
 
   return head
     + `<div class="card glass"><div class="turno-h"><span style="font-size:15px">☀</span><span class="tg" style="color:var(--ok)">Turno Dia — ${horasDiaPara(chave)[0]} às 17:00</span></div>${metaTable(chave,md,horasDiaPara(chave))}</div>`
@@ -3442,11 +3442,14 @@ function metaTable(chave,md,horas){
       if(podeEditarMeta(chave,campo)){
         const autoTit=` title="🤖 Contado pelo robô — o número não pode ser mudado. Marque quem estava no robô e, se teve parada justificada, use o ⏸"`;
         const pjAdd = (auto && jus===null) ? `<button type="button" class="just-b pj-add" aria-label="Marcar parada justificada" title="⏸ Marcar parada justificada nesta hora" onclick="event.stopPropagation();marcarParadaAuto('${chave}','${r}','${campo}')">⏸</button>` : "";
-        h+= (auto
+        const vazia = !auto && raw==="";   // 18/12/2026: hora vazia não aceita digitação, as peças vêm do robô
+        h+= vazia
+          ? `<td class="hcell${cafe?' cafe-td':''}" title="As peças desta hora vêm do robô — não dá para digitar"><input class="auto" value="" readonly tabindex="-1" title="As peças desta hora vêm do robô — não dá para digitar"></td>`
+          : ((auto
           ? `<td class="hcell${cafe?' cafe-td':''}"${jusTit||autoTit}><input class="${cls} auto" value="${esc(String(pv.num))}" readonly tabindex="-1"${jusTit||autoTit}>`
           : `<td class="hcell${cafe?' cafe-td':''}"${jusTit||cafeTit}><input class="${cls}" value="${esc(raw)}"${jusTit} oninput="onMetaInput(this)" onchange="setMeta('${chave}','${r}','${campo}',this.value,this)">`)
           + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(_nomeCurtoC(func))}" data-full="${esc(func)}" title="${esc(func)}" placeholder="quem fez?" onfocus="_fhFoco(this)" onblur="_fhSai(this)" oninput="_fhAjusta1(this)" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
-          + njTag + jusBtn + pjAdd + `</td>`;
+          + njTag + jusBtn + pjAdd + `</td>`);
       } else {
         h+=`<td class="hcell ${cls}${cafe?' cafe-td':''}${jus!==null?' just-td':''}"${jusTit||cafeTit}${jus!==null?` onclick="abrirJust('${chave}','${r}','${campo}')"`:''} style="font-weight:600;color:${pv.adj?'var(--just)':(raw===''?'var(--faint)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)'))}">${raw===''?'·':esc(String(pv.num))}${raw!==""&&func?`<div class="fhtag" title="${esc(func)}">${esc(_nomeCurtoC(func))}</div>`:""}${njTag}${jusBtn}</td>`;
       }
@@ -3467,6 +3470,7 @@ function divisaoAtiva(){ if(!PTS_VISIVEL) return false; return !(dados&&dados.co
 function setMeta(chave,robo,campo,v,el){
   if(!isHost||_travaGestor(chave,campo)){ _mainSig='';renderMainSoon(); return; }
   if(_horaAuto(((prod().metas_dias||{})[chave]||{})[String(robo)],campo)){ showToast('Hora contada pelo robô: o número não pode ser mudado',true); _mainSig='';renderMainSoon(); return; }
+  if(String((((prod().metas_dias||{})[chave]||{})[String(robo)]||{})[campo]||'').trim()===''){ showToast('As peças vêm do robô: não dá para digitar numa hora vazia',true); _mainSig='';renderMainSoon(); return; }
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo];
   v=String(v).trim();

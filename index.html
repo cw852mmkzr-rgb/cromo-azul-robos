@@ -432,6 +432,9 @@ table.meta-t td.hcell{vertical-align:top;position:relative}
 table.meta-t .just-b{position:absolute;top:2px;right:2px;width:24px;height:24px;padding:0;border-radius:6px;border:1px dashed rgba(180,108,255,.5);background:rgba(5,6,13,.85);font-size:12px;line-height:1;cursor:pointer;opacity:.6;filter:grayscale(1)}
 table.meta-t .just-b.has{border-style:solid;border-color:var(--just);opacity:1;filter:none;box-shadow:0 0 8px -2px var(--just)}
 table.meta-t .just-b:hover{opacity:1;filter:none}
+/* hora contada pelo robô (18/12/2026): número travado; ⏸ marca a parada justificada */
+table.meta-t td.hcell input.auto{cursor:default;border-style:solid;border-color:rgba(255,255,255,.08)}
+table.meta-t .just-b.pj-add{border-color:rgba(180,108,255,.35);opacity:.45;filter:grayscale(1)}
 table.meta-t td.just-td{cursor:pointer}
 table.meta-t td.hcell>input:first-child{display:block;margin:0 auto}
 table.meta-t input.fhinp{display:block;width:104px;margin:6px auto 0;padding:5px 7px;text-align:left;border-radius:6px;border:1px dashed rgba(0,240,255,.35);background:rgba(0,240,255,.05);color:var(--nc);font-size:11px;font-family:'Share Tech Mono',monospace;outline:none}
@@ -1795,6 +1798,7 @@ body.ap-on #app{zoom:1}
     <p class="hint" id="justQuem" style="margin:8px 0 12px;font-size:11px"></p>
     <div class="modal-actions">
       <button type="button" class="btn danger" id="justApagar" onclick="if(confirm('Apagar o motivo desta hora?')) salvarJust(true)">Apagar</button>
+      <button type="button" class="btn ghost" id="justTirar" onclick="tirarParadaAuto()" style="display:none" title="A hora volta a contar na meta">Tirar parada</button>
       <span style="flex:1"></span>
       <button type="button" class="btn ghost" id="justFechar" onclick="closeModal('modalJust')">Cancelar</button>
       <button type="button" class="btn primary" id="justSalvar" onclick="salvarJust()">Salvar</button>
@@ -3290,13 +3294,14 @@ function viewMeta(){
     + `<span class="mleg-k">Legenda</span>`
     + _leg('#00ffae','rgba(0,255,174,.10)','90','Verde — bateu a meta','produziu a meta da hora ou mais')
     + _leg('#ff2b5e','rgba(255,43,94,.10)','62','Vermelho — não bateu','ficou abaixo da meta da hora')
-    + _leg('#b46cff','rgba(180,108,255,.12)','40#','Roxo — parada justificada',isHost?'ajuste ou outro motivo · digite # no fim · fica fora da conta de metas':'ajuste ou outro motivo · fica fora da conta de metas')
+    + _leg('#b46cff','rgba(180,108,255,.12)','40#','Roxo — parada justificada',isHost?'ajuste ou outro motivo · digite # no fim (nas horas do robô, use o ⏸) · fica fora da conta de metas':'ajuste ou outro motivo · fica fora da conta de metas')
     + (diaTemCafe(chaveData(selAno,selMes,selDia))?_leg('#f9f871','rgba(249,248,113,.12)','☕','Amarelo — café',`09:00 com meta menor (parada de ${CAFE_PARADA_MIN} min)`):'')
     + `</div>`;
   if(!isHost) head+=`<div class="legend" style="padding-left:6px">Somente leitura — entre como HOST para apontar produção.</div>`;
   else if(isGerente && _gestorDiaLiberado(chave)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔓 Liberado só hoje: o Gestor pode alterar este dia inteiro até a meia-noite.</div>`;
   else if(isGerente && chave!==_chaveDiasAtras(0)) head+=`<div class="legend" style="padding-left:6px;color:var(--warn)">🔒 ${chave===_chaveDiasAtras(1)?'Dia anterior: o Gestor só altera a coluna das 22:00. O resto só o HOST muda.':'Dia fechado: o Gestor só altera o dia de hoje. Para mudar este dia, fale com o HOST.'}</div>`;
   else if(divisaoAtiva()) head+=`<div class="legend"><span style="color:var(--ny)">➗ divisão ON — digite o total de pontos; dividimos pela coluna PTS</span></div>`;
+  if(isHost && _diaTemAuto(md)) head+=`<div class="legend" style="padding-left:6px;color:var(--cyan)">🤖 As horas contadas pelo robô ficam travadas: dá para marcar quem estava no robô e a parada justificada (⏸).</div>`;
 
   return head
     + `<div class="card glass"><div class="turno-h"><span style="font-size:15px">☀</span><span class="tg" style="color:var(--ok)">Turno Dia — ${horasDiaPara(chave)[0]} às 17:00</span></div>${metaTable(chave,md,horasDiaPara(chave))}</div>`
@@ -3432,10 +3437,15 @@ function metaTable(chave,md,horas){
       const jus = (raw!=="" && pv.adj) ? _justTxt(rd,campo) : null;
       const jusTit = jus!==null ? ` title="⏸ Parada justificada — ${jus?esc(jus):'sem motivo informado'}"` : "";
       const jusBtn = jus!==null ? `<button type="button" class="just-b${jus?' has':''}" aria-label="Motivo da parada"${jusTit} onclick="event.stopPropagation();abrirJust('${chave}','${r}','${campo}')">💬</button>` : "";
+      const auto=_horaAuto(rd,campo);
       if(podeEditarMeta(chave,campo)){
-        h+=`<td class="hcell${cafe?' cafe-td':''}"${jusTit||cafeTit}><input class="${cls}" value="${esc(raw)}"${jusTit} oninput="onMetaInput(this)" onchange="setMeta('${chave}','${r}','${campo}',this.value,this)">`
+        const autoTit=` title="🤖 Contado pelo robô — o número não pode ser mudado. Marque quem estava no robô e, se teve parada justificada, use o ⏸"`;
+        const pjAdd = (auto && jus===null) ? `<button type="button" class="just-b pj-add" aria-label="Marcar parada justificada" title="⏸ Marcar parada justificada nesta hora" onclick="event.stopPropagation();marcarParadaAuto('${chave}','${r}','${campo}')">⏸</button>` : "";
+        h+= (auto
+          ? `<td class="hcell${cafe?' cafe-td':''}"${jusTit||autoTit}><input class="${cls} auto" value="${esc(String(pv.num))}" readonly tabindex="-1"${jusTit||autoTit}>`
+          : `<td class="hcell${cafe?' cafe-td':''}"${jusTit||cafeTit}><input class="${cls}" value="${esc(raw)}"${jusTit} oninput="onMetaInput(this)" onchange="setMeta('${chave}','${r}','${campo}',this.value,this)">`)
           + (temFunc ? `<input class="fhinp${func?' has':''}${cls?' fh-'+cls:''}" list="funcDatalist" value="${esc(_nomeCurtoC(func))}" data-full="${esc(func)}" title="${esc(func)}" placeholder="quem fez?" onfocus="_fhFoco(this)" onblur="_fhSai(this)" oninput="_fhAjusta1(this)" onchange="setFuncHora('${chave}','${r}','${campo}',this.value,this)" ${raw===""?'hidden':''}>` : "")
-          + njTag + jusBtn + `</td>`;
+          + njTag + jusBtn + pjAdd + `</td>`;
       } else {
         h+=`<td class="hcell ${cls}${cafe?' cafe-td':''}${jus!==null?' just-td':''}"${jusTit||cafeTit}${jus!==null?` onclick="abrirJust('${chave}','${r}','${campo}')"`:''} style="font-weight:600;color:${pv.adj?'var(--just)':(raw===''?'var(--faint)':(metaEf>0?(pv.num>=metaEf?'var(--ok)':'var(--danger)'):'var(--txt)'))}">${raw===''?'·':esc(String(pv.num))}${raw!==""&&func?`<div class="fhtag" title="${esc(func)}">${esc(_nomeCurtoC(func))}</div>`:""}${njTag}${jusBtn}</td>`;
       }
@@ -3455,6 +3465,7 @@ const PTS_VISIVEL = false;
 function divisaoAtiva(){ if(!PTS_VISIVEL) return false; return !(dados&&dados.config&&dados.config.divisao_pontos===false); }
 function setMeta(chave,robo,campo,v,el){
   if(!isHost||_travaGestor(chave,campo)){ _mainSig='';renderMainSoon(); return; }
+  if(_horaAuto(((prod().metas_dias||{})[chave]||{})[String(robo)],campo)){ showToast('Hora contada pelo robô: o número não pode ser mudado',true); _mainSig='';renderMainSoon(); return; }
   const p=prod(); if(!p.metas_dias[chave]) p.metas_dias[chave]={}; if(!p.metas_dias[chave][robo]) p.metas_dias[chave][robo]={};
   const rd=p.metas_dias[chave][robo];
   v=String(v).trim();
@@ -3478,6 +3489,29 @@ function setMeta(chave,robo,campo,v,el){
   _mainSig=""; saveDebounced(); renderMainSoon();
   if(_adj && !_justTxt(rd,campo)) setTimeout(()=>abrirJust(chave,robo,campo,true), 60);
 }
+/* ---------- Hora contada pelo robô (18/12/2026) ----------
+   O banco (cromo_auto_metas, a cada 2 s) escreve as peças da hora e marca auto_hXXXX = "1".
+   Ninguém muda o número; a parada justificada vira adj_hXXXX = "1" e o banco grava "N#". */
+function _horaAuto(rd,campo){ return !!(rd && rd['auto_'+campo]==='1'); }
+function _diaTemAuto(md){ return Object.values(md||{}).some(rd=>rd && Object.keys(rd).some(k=>k.startsWith('auto_h') && rd[k]==='1')); }
+function marcarParadaAuto(chave,robo,campo){
+  if(!isHost||_travaGestor(chave,campo)) return;
+  const rd=((prod().metas_dias||{})[chave]||{})[String(robo)]; if(!_horaAuto(rd,campo)) return;
+  rd['adj_'+campo]='1'; rd[campo]=parseCelVal(rd[campo]).num+'#';
+  _mainSig=""; saveDebounced(); renderMainSoon();
+  setTimeout(()=>abrirJust(chave,robo,campo,true), 60);
+}
+function tirarParadaAuto(){
+  if(!isHost || !_justCtx) return;
+  const {chave,robo,campo}=_justCtx;
+  if(_travaGestor(chave,campo)){ closeModal('modalJust'); _justCtx=null; return; }
+  const rd=((prod().metas_dias||{})[chave]||{})[robo]; if(!_horaAuto(rd,campo)){ closeModal('modalJust'); return; }
+  if(!confirm('Tirar a parada justificada desta hora? A hora volta a contar na meta.')) return;
+  delete rd['adj_'+campo]; delete rd['just_'+campo]; rd[campo]=String(parseCelVal(rd[campo]).num);
+  closeModal('modalJust'); _justCtx=null;
+  _mainSig=""; saveDebounced(); renderMainSoon();
+  showToast('Parada tirada',false,true);
+}
 /* ---------- Motivo da parada justificada (#) — 10/11/2026 ----------
    rd['just_'+campo] = {txt, por:'HOST'|'Gestor', em:ISO}. Só HOST/gestor escreve; todos leem (mouse/clique). */
 function _justObj(rd,campo){ const j=rd&&rd['just_'+campo]; if(!j) return null; return typeof j==='string'?{txt:j}:j; }
@@ -3498,6 +3532,8 @@ function abrirJust(chave,robo,campo,aoLancar){
   // .btn tem display próprio, então o atributo hidden não esconde: usa style.display
   document.getElementById('justSalvar').style.display=ed?'':'none';
   document.getElementById('justApagar').style.display=(ed && j && j.txt)?'':'none';
+  document.getElementById('justTirar').style.display=(ed && _horaAuto(rd,campo))?'':'none';
+  if(aoLancar && _horaAuto(rd,campo) && !(j&&j.txt)) document.getElementById('justQuem').textContent='Você marcou parada justificada nesta hora. Ela fica fora da conta de metas.';
   document.getElementById('justFechar').textContent=ed?(aoLancar?'Depois':'Cancelar'):'Fechar';
   openModal('modalJust');
   if(ed) setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); },40);
